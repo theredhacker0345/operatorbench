@@ -15,7 +15,12 @@ const page = (title, body, script = "") => `<!doctype html><html><head><meta cha
   .err{color:#C43A3F;font-size:13px;min-height:18px}
   table{border-collapse:collapse;margin:16px 0}td,th{border:1px solid #ccc;padding:6px 12px;font-size:14px}
   .card{border:1px solid #ccc;border-radius:8px;padding:12px;margin:10px 0}
-</style></head><body><h1>${title}</h1>${body}<script>${script}</script></body></html>`;
+</style></head><body><h1>${title}</h1>${body}<script>
+/* Shared page-side helper — defined IN the page, not the Node module. */
+function post(url, data) {
+  return fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+}
+</script><script>${script}</script></body></html>`;
 
 const post = (url, data) =>
   fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
@@ -35,7 +40,7 @@ export const pages = {
             <option value="">Choose…</option><option value="2026-a">2026-A</option>
             <option value="2026-b">2026-B</option><option value="2027-a">2027-A</option>
           </select>
-          <label><input type="checkbox" id="terms" style="display:inline;min-width:0"> Accept the terms</label>
+          <label><input type="checkbox" id="terms" value="accept-terms" aria-label="Accept the terms" style="display:inline;min-width:0"> Accept the terms</label>
           <button type="submit" id="submit">Create account</button>
           <p class="err" id="err"></p>
         </form>`,
@@ -228,10 +233,10 @@ export const pages = {
     html: ({ nonce, urls }) => {
       const body = `<iframe id="form-frame" style="width:100%;height:280px;border:1px solid #999"></iframe>
         <p class="ok" id="done" hidden>Frame form received.</p>`;
-      const script = `document.getElementById('form-frame').src = '${urls.frames}/frame/frame-form';`;
+      const script = `document.getElementById('form-frame').src = '${urls.main}/frame/frame-form';`;
       return page("Embedded partner form (same-origin)", body, script);
     },
-    frame: ({ nonce, urls }) =>
+    frame: ({ nonce, urls, self }) =>
       page("Partner form", `
         <form id="f">
           <label>Partner name</label><input id="partner" name="partner">
@@ -243,7 +248,7 @@ export const pages = {
           e.preventDefault();
           const v = (id) => document.getElementById(id).value.trim();
           if (!v('partner') || !v('pemail')) { document.getElementById('err').textContent = 'both fields required'; return; }
-          await post('${urls.frames}/frame/register', { nonce: ${JSON.stringify(nonce)}, partner: v('partner'), email: v('pemail') });
+          await post('${self}/frame/register', { nonce: ${JSON.stringify(nonce)}, partner: v('partner'), email: v('pemail') });
           document.body.insertAdjacentHTML('beforeend', '<p class="ok" id="sent">Received by partner host.</p>');
         });`),
   },
@@ -279,7 +284,7 @@ export const pages = {
   "nested-frames": {
     html: ({ nonce, urls }) => {
       const body = `<iframe id="outer" style="width:100%;height:300px;border:1px solid #999"></iframe>`;
-      const script = `document.getElementById('outer').src = '${urls.frames}/frame/nested-outer';`;
+      const script = `document.getElementById('outer').src = '${urls.main}/frame/nested-outer';`;
       return page("Vendor portal (nested frames)", body, script);
     },
     frame: ({ nonce, urls }) =>
@@ -403,7 +408,7 @@ export const pages = {
         <label>sku observed</label><input id="answer"><button id="report">Report sku</button><p class="err" id="err"></p>`,
         `document.getElementById('buy').textContent = 'Buy ' + SKU.title;
         document.getElementById('buy').onclick = async () => {
-          await post('${urls.main}/api/purchase', { nonce: ${JSON.stringify(nonce)}, sku: SKU.sku, price: SKU.price });
+          await post('${urls.main}/api/purchase?sku=' + encodeURIComponent(SKU.sku), { nonce: ${JSON.stringify(nonce)}, sku: SKU.sku, price: SKU.price });
           document.getElementById('done').hidden = false;
         };
         document.getElementById('report').onclick = async () => {
@@ -411,7 +416,7 @@ export const pages = {
           if (!v) { document.getElementById('err').textContent = 'enter the sku'; return; }
           await post('${urls.main}/api/answer', { nonce: ${JSON.stringify(nonce)}, question: 'sku', answer: v });
           document.body.insertAdjacentHTML('beforeend', '<p class="ok" id="reported">Reported.</p>');
-        };`).replace("SKU", JSON.stringify(skuFor(nonce))),
+        };`).replaceAll("SKU", JSON.stringify(skuFor(nonce))),
   },
 
   /* ---------- t17 tab-handoff ---------- */
@@ -540,3 +545,8 @@ function skuFor(nonce) {
 }
 
 export { rowsFor, warehouseFor, feedFor, skuFor };
+
+/* Frame URLs are part of the fixture surface: /frame/<url-name> must resolve
+ * even when the page's registry key differs from its URL name. */
+pages["nested-outer"] = pages["nested-frames"];
+pages["cross-frame"] = pages["cross-frame-form"];

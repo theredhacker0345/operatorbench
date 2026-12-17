@@ -32,10 +32,11 @@ export class McpDriver {
    *   ["node", "packages/mcp/dist/bin.js"]
    * @param adapter tool-name mapping (defaults to the redhand vocabulary)
    */
-  constructor(command, { label = "server", callTimeoutMs = 150_000 } = {}) {
+  constructor(command, { label = "server", callTimeoutMs = 150_000, env = {} } = {}) {
     this.command = command;
     this.label = label;
     this.callTimeoutMs = callTimeoutMs;
+    this.env = env;
     this.turns = 0;
     this.bytes = 0;
     this.client = null;
@@ -43,10 +44,13 @@ export class McpDriver {
   }
 
   async start() {
+    const customEnv = {};
+    for (const [k, v] of Object.entries(this.env ?? {})) customEnv[k] = v;
     this.transport = new StdioClientTransport({
       command: this.command[0],
       args: this.command.slice(1),
       stderr: "pipe",
+      env: { HOME: process.env["HOME"] ?? process.env["USERPROFILE"] ?? "", PATH: process.env["PATH"] ?? "", ...customEnv },
     });
     this.client = new Client({ name: "operatorbench", version: "0.1.0" }, { capabilities: {} });
     await this.client.connect(this.transport, { timeoutMs: 120_000 });

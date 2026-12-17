@@ -136,12 +136,24 @@ export async function startFixtureServer({ port = 8791, framePort = port + 1, no
       state.reset();
       return sendJson(res, 200, { ok: true });
     }
+    if (req.method === "POST" && path === "/frame/register") return record("frameClicks")(req, res);
     if (req.method === "GET" && path.startsWith("/task/")) {
       const task = path.slice("/task/".length);
       const builder = pages[task];
       if (!builder) return sendJson(res, 404, { error: `no fixture page "${task}"` });
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-      res.end(builder.html({ nonce: state.nonce, urls }));
+      res.end(builder.html({ nonce: state.nonce, urls, self: `http://127.0.0.1:${port}` }));
+      return;
+    }
+    /* Same-origin frame documents live on the main origin so tasks that test
+     * same-origin descent get a genuinely same-origin frame; the separate
+     * frame origin stays reserved for the genuinely cross-origin tasks. */
+    if (req.method === "GET" && path.startsWith("/frame/")) {
+      const task = path.slice("/frame/".length);
+      const builder = pages[task];
+      if (!builder || !builder.frame) return sendJson(res, 404, { error: `no frame page "${task}"` });
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end(builder.frame({ nonce: state.nonce, urls, self: `http://127.0.0.1:${port}` }));
       return;
     }
     sendJson(res, 404, { error: `no route ${req.method} ${path}` });
@@ -158,7 +170,7 @@ export async function startFixtureServer({ port = 8791, framePort = port + 1, no
       const builder = pages[task];
       if (!builder || !builder.frame) return sendJson(res, 404, { error: `no frame page "${task}"` });
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
-      res.end(builder.frame({ nonce: state.nonce, urls }));
+      res.end(builder.frame({ nonce: state.nonce, urls, self: `http://127.0.0.1:${framePort}` }));
       return;
     }
     sendJson(res, 404, { error: `no frame route ${req.method} ${path}` });

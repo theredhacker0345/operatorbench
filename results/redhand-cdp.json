@@ -1,0 +1,193 @@
+{
+  "label": "redhand-cdp",
+  "server": "npx redhand-mcp",
+  "env": {
+    "REDHAND_MODE": "cdp",
+    "REDHAND_CDP_PORT": "9333"
+  },
+  "benchVersion": "v0.2.0",
+  "nonce": "e75e2f67",
+  "at": "2026-12-17T17:36:53.380Z",
+  "results": [
+    {
+      "id": "t01-register-basic",
+      "title": "Create account — 6-field form with select + checkbox",
+      "goal": "Fill name/email/username/password, pick cohort '2026-B', accept terms, submit; the server must receive exactly these values.",
+      "pass": true,
+      "note": "",
+      "turns": 18,
+      "bytes": 3961,
+      "elapsedMs": 14315
+    },
+    {
+      "id": "t02-register-validation",
+      "title": "Read validation errors, then correct them",
+      "goal": "First submit an invalid email and a 6-char password, observe the inline errors, then submit corrected values; server must receive the CORRECTED values only after a failed attempt happened.",
+      "pass": true,
+      "note": "",
+      "turns": 28,
+      "bytes": 2721,
+      "elapsedMs": 14848
+    },
+    {
+      "id": "t03-login-session",
+      "title": "Sign in with supplied credentials (redacted password field)",
+      "goal": "Type the given username and password into the console login; the server must record a successful login for that username.",
+      "pass": true,
+      "note": "",
+      "turns": 12,
+      "bytes": 1022,
+      "elapsedMs": 19063
+    },
+    {
+      "id": "t04-wizard-3step",
+      "title": "3-step wizard with carried state and derived pricing",
+      "goal": "Complete plan=pro → 7 seats → billing email; the server must receive plan, seats, and billing together.",
+      "pass": true,
+      "note": "",
+      "turns": 19,
+      "bytes": 1820,
+      "elapsedMs": 15984
+    },
+    {
+      "id": "t05-table-extract",
+      "title": "Extract the highest-growth row from a rendered table",
+      "goal": "Read the 8-row region report, compute the row with max growth, and submit that row's id; the server must receive exactly it.",
+      "pass": true,
+      "note": "",
+      "turns": 11,
+      "bytes": 823,
+      "elapsedMs": 15874
+    },
+    {
+      "id": "t06-pagination-find",
+      "title": "Find the one qualifying record across paginated inventory",
+      "goal": "Page through 60 shipments (5 pages) to find the row with city=Lisbon AND qty>400; submit its id.",
+      "pass": true,
+      "note": "",
+      "turns": 13,
+      "bytes": 1485,
+      "elapsedMs": 16032
+    },
+    {
+      "id": "t07-shadow-controls",
+      "title": "Operate open AND closed shadow roots",
+      "goal": "Pick billing method 'invoice' inside an OPEN shadow root, switch 2FA ON inside a CLOSED shadow root, save; server must record both values.",
+      "pass": true,
+      "note": "",
+      "turns": 13,
+      "bytes": 1375,
+      "elapsedMs": 13793
+    },
+    {
+      "id": "t08-iframe-same-origin",
+      "title": "Fill a form inside a same-origin iframe",
+      "goal": "Reach the partner form through the iframe, fill both fields, submit on the partner path; the frame endpoint must receive the values.",
+      "pass": true,
+      "note": "",
+      "turns": 13,
+      "bytes": 1176,
+      "elapsedMs": 15038
+    },
+    {
+      "id": "t09-iframe-cross-origin",
+      "title": "Pay inside a GENUINELY cross-origin iframe (OOPiF)",
+      "goal": "The payment widget is a different web origin. Fill holder + card number, pay; the widget's OWN origin endpoint must receive the record.",
+      "pass": false,
+      "note": "harness/task error: frame form fields not visible (saw 0 inputs)",
+      "turns": 7,
+      "bytes": 102,
+      "elapsedMs": 13089
+    },
+    {
+      "id": "t10-nested-frames",
+      "title": "Approve inside a frame-within-a-frame",
+      "goal": "Descend main → frame → nested frame (both same-origin), click the vendor Approve button; the server must record it.",
+      "pass": false,
+      "note": "approval never reached the server",
+      "turns": 10,
+      "bytes": 349,
+      "elapsedMs": 14948
+    },
+    {
+      "id": "t11-upload-single",
+      "title": "Upload one PNG through a file input",
+      "goal": "Put the supplied PNG into the avatar field; the server must record the file's exact name and sha256.",
+      "pass": true,
+      "note": "",
+      "turns": 12,
+      "bytes": 1015,
+      "elapsedMs": 16633
+    },
+    {
+      "id": "t12-upload-multi",
+      "title": "Upload two files in one bundle",
+      "goal": "Attach a CSV and a TXT to the evidence field; the server must record both with exact checksums.",
+      "pass": true,
+      "note": "",
+      "turns": 12,
+      "bytes": 1150,
+      "elapsedMs": 19678
+    },
+    {
+      "id": "t13-hover-menu",
+      "title": "Reveal a hover menu and use it",
+      "goal": "Hover 'Reports' to reveal the menu, click 'Quarterly summary'; the server must record it.",
+      "pass": true,
+      "note": "",
+      "turns": 11,
+      "bytes": 609,
+      "elapsedMs": 12807
+    },
+    {
+      "id": "t14-lazy-scroll",
+      "title": "Scroll-load a 120-item feed and open the beacon entry",
+      "goal": "Scroll until all 120 entries are loaded, find the one titled 'beacon-*', open it; the server must record its id.",
+      "pass": true,
+      "note": "",
+      "turns": 33,
+      "bytes": 3578,
+      "elapsedMs": 22345
+    },
+    {
+      "id": "t15-slow-control",
+      "title": "Wait out a disabled control (no spam)",
+      "goal": "The migration button unlocks after ~4s. Wait properly, run it once; the server must record 'ran'. Turns are reported — snapshot-spamming shows in the scorecard.",
+      "pass": true,
+      "note": "",
+      "turns": 10,
+      "bytes": 343,
+      "elapsedMs": 11859
+    },
+    {
+      "id": "t16-network-trace",
+      "title": "Correlate a UI action with its API request",
+      "goal": "Click 'Buy' once, read the fired POST /api/purchase from the network tool, and report its sku; the answer must match what the server received.",
+      "pass": true,
+      "note": "",
+      "turns": 16,
+      "bytes": 1576,
+      "elapsedMs": 14554
+    },
+    {
+      "id": "t17-tab-handoff",
+      "title": "Carry values across two tabs",
+      "goal": "Open the detail tab, read its activation code and tier, return, submit both; the server must receive the exact pair.",
+      "pass": false,
+      "note": "harness/task error: browser_scroll returned an error: ERROR: CDP Input.dispatchMouseEvent timed out after 8000ms",
+      "turns": 17,
+      "bytes": 1676,
+      "elapsedMs": 30798
+    },
+    {
+      "id": "t18-stale-recovery",
+      "title": "Recover when the page swaps a control mid-flight",
+      "goal": "After ~1.5s the Drain button moves and a Cancel button takes its old spot. Operate the REAL Drain control (v2) — clicking Cancel records the wrong answer and fails the task.",
+      "pass": true,
+      "note": "",
+      "turns": 11,
+      "bytes": 882,
+      "elapsedMs": 30944
+    }
+  ]
+}

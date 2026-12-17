@@ -1,1 +1,7 @@
 node_modules/
+.bench-profile/
+.bench-browser.log
+.fixture.log
+.fixture-serve.mjs
+.debug*.mjs
+.debug*.out

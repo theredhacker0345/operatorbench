@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { startFixtureServer } from "./server.mjs";
-import { expectedData, makePngBytes, tasks, writeTmpFile } from "./tasks.mjs";
+import { expectedData, makePngBytes, tasks, waitUntil, writeTmpFile } from "./tasks.mjs";
 import { McpDriver } from "./driver.mjs";
 import { parseSnapshotLines } from "./adapters/parse.mjs";
 
@@ -53,10 +53,32 @@ async function main() {
   if (typeof AdapterClass !== "function") {
     throw new Error(`adapter "${adapterName}" must default-export an adapter class`);
   }
+  const env = {};
+  for (const raw of process.argv.filter((a) => a.startsWith("--env."))) {
+    const pair = raw.slice("--env.".length);
+    const eq = pair.indexOf("=");
+    if (eq > 0) env[pair.slice(0, eq)] = pair.slice(eq + 1);
+  }
 
   const nonce = crypto.randomBytes(4).toString("hex");
   const fixture = await startFixtureServer({ nonce, port: 8791, framePort: 8792 });
-  const driver = new McpDriver(serverCmd, { label });
+  const driver = new McpDriver(serverCmd, { label, env });
+
+  /* Tab hygiene: the bench browser is long-lived, so tabs from earlier runs
+   * would pollute multi-tab tasks (stale lookalike tabs). Keep exactly one
+     page target via the DevTools HTTP endpoint before the run starts. */
+  if (env.REDHAND_CDP_PORT) {
+    try {
+      const list = await fetch(`http://127.0.0.1:${env.REDHAND_CDP_PORT}/json/list`).then((r) => r.json());
+      const pageTargets = list.filter((t) => t.type === "page");
+      for (const t of pageTargets.slice(1)) {
+        await fetch(`http://127.0.0.1:${env.REDHAND_CDP_PORT}/json/close/${t.id}`).catch(() => undefined);
+      }
+      await sleep(400);
+    } catch {
+      /* no CDP browser reachable — bridge mode or browser not up yet */
+    }
+  }
 
   const selected = tasks.filter((t) => !filter || t.id === filter);
   const results = [];
@@ -98,7 +120,7 @@ async function main() {
   const outDir = path.join(here, "results");
   fs.mkdirSync(outDir, { recursive: true });
   const file = path.join(outDir, `${label}.json`);
-  fs.writeFileSync(file, JSON.stringify({ label, server: serverCmd.join(" "), benchVersion: argOf("--bench-version") ?? "v0.1.0", nonce, at: new Date().toISOString(), results }, null, 2));
+  fs.writeFileSync(file, JSON.stringify({ label, server: serverCmd.join(" "), env, benchVersion: argOf("--bench-version") ?? "v0.1.0", nonce, at: new Date().toISOString(), results }, null, 2));
   console.log(`\nresults written to ${path.relative(process.cwd(), file)}`);
   const reportTo = argOf("--report-md");
   if (reportTo) {
@@ -133,6 +155,10 @@ function buildContext(adapter, fixture, nonce) {
     pngBytes: makePngBytes(nonce),
     async goto(url) {
       await adapter.navigate(url);
+      /* wait for THIS page — the previous task's page is also complete and
+         quiet, which is exactly how a cross-task race looks from here */
+      const marker = new URL(url).pathname;
+      await waitUntil(adapter, `location.pathname === ${JSON.stringify(marker)} && document.readyState === 'complete' && !!document.body && document.body.children.length > 1`, 20_000);
     },
   };
 }
@@ -212,7 +238,7 @@ async function selftest() {
       const url = onFrameOrigin ? `${fixture.urls.frames}/frame/${id}` : `${fixture.urls.main}/task/${id}`;
       const res = await fetch(url);
       const body = await res.text();
-      check(`page ${id} renders`, res.status === 200 && body.includes("<!doctype html>"), `status ${res.status}`);
+      check(`page ${id} renders`, res.status === 200 && body.includes("<!doctype html>") && body.includes("function post"), `status ${res.status} or missing post helper`);
     }
     const post = (url, data) =>
       fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });

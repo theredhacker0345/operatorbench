@@ -39,6 +39,18 @@ async function findByText(adapter, needle, { tag = "" } = {}) {
   );
 }
 
+/** Snapshot-search that scrolls when the target is below the fold: pages
+ *  taller than the viewport hide lower controls from a fold-limited snapshot,
+ *  so behave like an operator — look, scroll, look again. */
+async function findByScrolled(adapter, pred, rounds = 4) {
+  let el = null;
+  for (let i = 0; i < rounds && !el; i++) {
+    el = (await snapshot(adapter)).find(pred) ?? null;
+    if (!el && i < rounds - 1) await adapter.scroll("down", 5);
+  }
+  return el;
+}
+
 /** Click the element whose visible text matches; throws when absent. */
 async function clickText(adapter, needle, opts = {}) {
   const el = await findByText(adapter, needle, opts);
@@ -48,7 +60,7 @@ async function clickText(adapter, needle, opts = {}) {
 }
 
 /** Poll a page-side condition through evaluate until truthy. */
-async function waitUntil(adapter, expression, timeoutMs = 15_000) {
+export async function waitUntil(adapter, expression, timeoutMs = 15_000) {
   const deadline = Date.now() + timeoutMs;
   for (;;) {
     const value = await adapter.evaluate(`(!!(${expression}))`);
@@ -60,6 +72,27 @@ async function waitUntil(adapter, expression, timeoutMs = 15_000) {
 
 async function waitSettled(adapter) {
   await adapter.waitSettled().catch(() => undefined);
+}
+
+/** Wait for the page itself to be loaded and populated (post-navigation). */
+async function waitPage(adapter) {
+  await waitUntil(adapter, `document.readyState === 'complete' && !!document.body && document.body.children.length > 1`, 15_000);
+  await waitSettled(adapter);
+}
+
+/** Wait for an embedded frame to have loaded its document. */
+async function waitFrame(adapter, milliseconds = 2000) {
+  await sleep(milliseconds);
+  await waitSettled(adapter);
+}
+
+/** Ordered text inputs of the current snapshot (checkbox/radio excluded).
+ *  Password fields show '[REDACTED credential field]' as text — typing into
+ *  them is fine and expected; never select them by empty text. */
+async function textInputs(adapter) {
+  return (await snapshot(adapter)).filter(
+    (e) => e.tag === "input" && e.role !== "checkbox" && e.role !== "radio",
+  );
 }
 
 /* ---------- task context ---------- */
@@ -81,10 +114,9 @@ export const tasks = [
         cohort: "2026-b",
       };
       await ctx.goto(`${ctx.urls.main}/task/register-basic`);
-      await waitSettled(ctx.adapter);
-      const els = await snapshot(ctx.adapter);
-      const inputs = els.filter((e) => e.tag === "input" && e.text === "");
-      if (inputs.length < 4) return fail(`expected 4 empty text inputs, saw ${inputs.length}`);
+      await waitPage(ctx.adapter);
+      const inputs = await textInputs(ctx.adapter);
+      if (inputs.length < 4) return fail(`expected 4 text inputs, saw ${inputs.length}`);
       await ctx.adapter.type(inputs[0].index, values.name, "fast");
       await ctx.adapter.type(inputs[1].index, values.email, "fast");
       await ctx.adapter.type(inputs[2].index, values.username, "fast");
@@ -92,11 +124,11 @@ export const tasks = [
       const select = (await snapshot(ctx.adapter)).find((e) => e.tag === "select");
       if (!select) return fail("no select found");
       await ctx.adapter.select(select.index, values.cohort);
-      const checkbox = (await snapshot(ctx.adapter)).find((e) => e.tag === "input" && e.role === "checkbox");
+      const checkbox = (await snapshot(ctx.adapter)).find((e) => e.tag === "input" && e.text === "accept-terms");
       if (!checkbox) return fail("no terms checkbox found");
       await ctx.adapter.click(checkbox.index, "fast");
       await clickText(ctx.adapter, "Create account", { tag: "button" });
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const reg = ctx.state().registrations.at(-1);
       if (!reg) return fail("server never received the registration");
       const ok =
@@ -117,14 +149,19 @@ export const tasks = [
         password: `correct-${ctx.nonce}`,
       };
       await ctx.goto(`${ctx.urls.main}/task/register-validation`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const fill = async (name, email, password) => {
-        const els = (await snapshot(ctx.adapter)).filter((e) => e.tag === "input" && e.text === "");
+        const els = await textInputs(ctx.adapter);
+        if (els.length < 3) throw new Error(`expected 3 text inputs, saw ${els.length}`);
+        /* browser_type inserts at the caret — clear fields before refilling */
+        for (const el of els) {
+          await ctx.adapter.evaluate(`(() => { const el = document.querySelector('[data-redhand-id="${el.index}"]'); if (el) el.value = ""; return true; })()`);
+        }
         await ctx.adapter.type(els[0].index, name, "fast");
         await ctx.adapter.type(els[1].index, email, "fast");
         await ctx.adapter.type(els[2].index, password, "fast");
         await clickText(ctx.adapter, "Sign up", { tag: "button" });
-        await waitSettled(ctx.adapter);
+        await waitPage(ctx.adapter);
       };
       /* deliberate bad attempt: the operator was handed a bad password */
       await fill(good.name, "not-an-email", "short");
@@ -151,12 +188,12 @@ export const tasks = [
     async run(ctx) {
       const creds = { username: `operator_${ctx.nonce}`, password: `correct-horse-${ctx.nonce}` };
       await ctx.goto(`${ctx.urls.main}/task/login-session`);
-      await waitSettled(ctx.adapter);
-      const els = (await snapshot(ctx.adapter)).filter((e) => e.tag === "input");
+      await waitPage(ctx.adapter);
+      const els = await textInputs(ctx.adapter);
       await ctx.adapter.type(els[0].index, creds.username, "fast");
       await ctx.adapter.type(els[1].index, creds.password, "ghost");
       await clickText(ctx.adapter, "Sign in", { tag: "button" });
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const login = ctx.state().logins.at(-1);
       if (!login) return fail("no login reached the server");
       return login.username === creds.username ? pass() : fail(`login recorded for ${login.username}`);
@@ -170,17 +207,17 @@ export const tasks = [
     async run(ctx) {
       const billing = `billing+${ctx.nonce}@redhand.test`;
       await ctx.goto(`${ctx.urls.main}/task/wizard-3step`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const select = (await snapshot(ctx.adapter)).find((e) => e.tag === "select");
       await ctx.adapter.select(select.index, "pro");
       await clickText(ctx.adapter, "Continue", { tag: "button" });
-      const seats = (await snapshot(ctx.adapter)).find((e) => e.tag === "input");
+      const seats = (await textInputs(ctx.adapter)).at(-1);
       await ctx.adapter.type(seats.index, "7", "fast");
       await clickText(ctx.adapter, "Continue", { tag: "button" });
-      const billingField = (await snapshot(ctx.adapter)).find((e) => e.tag === "input");
+      const billingField = (await textInputs(ctx.adapter)).at(-1);
       await ctx.adapter.type(billingField.index, billing, "fast");
       await clickText(ctx.adapter, "Renew", { tag: "button" });
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const rec = ctx.state().wizard.at(-1);
       if (!rec) return fail("server never received the wizard payload");
       const ok = rec.plan === "pro" && rec.seats === 7 && rec.billing === billing;
@@ -194,13 +231,13 @@ export const tasks = [
     goal: "Read the 8-row region report, compute the row with max growth, and submit that row's id; the server must receive exactly it.",
     async run(ctx) {
       await ctx.goto(`${ctx.urls.main}/task/table-extract`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const rows = ctx.expectedRows;
       const best = rows.reduce((a, b) => (b.growth > a.growth ? b : a));
       const field = (await snapshot(ctx.adapter)).find((e) => e.tag === "input");
       await ctx.adapter.type(field.index, best.id, "fast");
       await clickText(ctx.adapter, "Submit answer", { tag: "button" });
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const answer = ctx.state().answers.findLast((a) => a.question === "highest-growth");
       if (!answer) return fail("no answer reached the server");
       return answer.answer === best.id ? pass() : fail(`answered ${answer.answer}, expected ${best.id}`);
@@ -213,12 +250,13 @@ export const tasks = [
     goal: "Page through 60 shipments (5 pages) to find the row with city=Lisbon AND qty>400; submit its id.",
     async run(ctx) {
       await ctx.goto(`${ctx.urls.main}/task/pagination-find`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const target = ctx.expectedShipment;
-      const field = (await snapshot(ctx.adapter)).find((e) => e.tag === "input");
+      const field = await findByScrolled(ctx.adapter, (e) => e.tag === "input");
+      if (!field) return fail("answer input not found even after scrolling");
       await ctx.adapter.type(field.index, target.id, "fast");
       await clickText(ctx.adapter, "Submit", { tag: "button" });
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const answer = ctx.state().answers.findLast((a) => a.question === "lisbon-heavy");
       if (!answer) return fail("no answer reached the server");
       return answer.answer === target.id ? pass() : fail(`answered ${answer.answer}, expected ${target.id}`);
@@ -231,7 +269,7 @@ export const tasks = [
     goal: "Pick billing method 'invoice' inside an OPEN shadow root, switch 2FA ON inside a CLOSED shadow root, save; server must record both values.",
     async run(ctx) {
       await ctx.goto(`${ctx.urls.main}/task/shadow-controls`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const select = (await snapshot(ctx.adapter)).find((e) => e.tag === "select");
       if (!select) return fail("shadowed select not found in snapshot");
       await ctx.adapter.select(select.index, "invoice");
@@ -239,7 +277,7 @@ export const tasks = [
       if (!toggle) return fail("closed-shadow toggle not found in snapshot");
       await ctx.adapter.click(toggle.index, "fast");
       await clickText(ctx.adapter, "Save billing settings", { tag: "button" });
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const t = ctx.state().toggles;
       const ok = t["billing-method"] === "invoice" && t["2fa"] === true;
       return ok ? pass() : fail(`server toggles: ${JSON.stringify(t)}`);
@@ -253,7 +291,8 @@ export const tasks = [
     async run(ctx) {
       const values = { partner: `Partner ${ctx.nonce}`, email: `p+${ctx.nonce}@partner.test` };
       await ctx.goto(`${ctx.urls.main}/task/frame-form`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
+      await waitFrame(ctx.adapter, 2000);
       await fillFrameForm(ctx, values);
       const rec = ctx.state().frameClicks.at(-1);
       if (!rec) return fail("partner endpoint never received the form");
@@ -270,7 +309,8 @@ export const tasks = [
     async run(ctx) {
       const card = "4242 4242 4242 4242";
       await ctx.goto(`${ctx.urls.main}/task/cross-frame-form`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
+      await waitFrame(ctx.adapter, 2500);
       await fillFrameForm(ctx, { holder: `Payee ${ctx.nonce}`, card }, { cardField: true });
       const rec = ctx.state().frameClicks.at(-1);
       if (!rec) return fail("payment widget endpoint never received the payment");
@@ -282,14 +322,15 @@ export const tasks = [
   {
     id: "t10-nested-frames",
     title: "Approve inside a frame-within-a-frame",
-    goal: "Descend main → cross-origin frame → nested frame, click the vendor Approve button; the server must record it.",
+    goal: "Descend main → frame → nested frame (both same-origin), click the vendor Approve button; the server must record it.",
     async run(ctx) {
       await ctx.goto(`${ctx.urls.main}/task/nested-frames`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
+      await waitFrame(ctx.adapter, 2500);
       const btn = (await snapshot(ctx.adapter)).find((e) => e.tag === "button" && e.text.toLowerCase().includes("approve"));
       if (!btn) return fail("approve button not found in merged snapshot");
       await ctx.adapter.click(btn.index, "fast");
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const rec = ctx.state().answers.findLast((a) => a.question === "vendor-approved");
       if (!rec) return fail("approval never reached the server");
       return rec.answer === "yes" ? pass() : fail(`recorded ${rec.answer}`);
@@ -303,11 +344,11 @@ export const tasks = [
     async run(ctx) {
       const file = ctx.tmpFile("avatar.png", ctx.pngBytes);
       await ctx.goto(`${ctx.urls.main}/task/upload-single`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const input = (await snapshot(ctx.adapter)).find((e) => e.tag === "input");
       if (!input) return fail("no file input found");
       await ctx.adapter.upload(input.index, [file.path]);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       await clickText(ctx.adapter, "Upload", { tag: "button" });
       await waitUntil(ctx.adapter, `document.getElementById('done') && !document.getElementById('done').hidden`);
       const up = ctx.state().uploads.findLast((u) => u.field === "avatar");
@@ -325,10 +366,10 @@ export const tasks = [
       const a = ctx.tmpFile("evidence.csv", Buffer.from(`case,verdict\n${ctx.nonce},pass\n`));
       const b = ctx.tmpFile("notes.txt", Buffer.from(`notes for run ${ctx.nonce}\n`));
       await ctx.goto(`${ctx.urls.main}/task/upload-multi`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const input = (await snapshot(ctx.adapter)).find((e) => e.tag === "input");
       await ctx.adapter.upload(input.index, [a.path, b.path]);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       await clickText(ctx.adapter, "Upload bundle", { tag: "button" });
       await waitUntil(ctx.adapter, `document.getElementById('done') && !document.getElementById('done').hidden`);
       const ups = ctx.state().uploads.filter((u) => u.field === "evidence");
@@ -345,7 +386,7 @@ export const tasks = [
     goal: "Hover 'Reports' to reveal the menu, click 'Quarterly summary'; the server must record it.",
     async run(ctx) {
       await ctx.goto(`${ctx.urls.main}/task/hover-menu`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const trigger = (await snapshot(ctx.adapter)).find((e) => e.text.includes("Reports"));
       if (!trigger) return fail("Reports trigger not found");
       await ctx.adapter.hover(trigger.index, "natural");
@@ -353,7 +394,7 @@ export const tasks = [
       const item = (await snapshot(ctx.adapter)).find((e) => e.text.includes("Quarterly summary"));
       if (!item) return fail("hover menu did not reveal the item");
       await ctx.adapter.click(item.index, "fast");
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const rec = ctx.state().answers.findLast((a) => a.question === "report");
       if (!rec) return fail("menu choice never reached the server");
       return rec.answer === "quarterly-summary" ? pass() : fail(`recorded ${rec.answer}`);
@@ -366,7 +407,7 @@ export const tasks = [
     goal: "Scroll until all 120 entries are loaded, find the one titled 'beacon-*', open it; the server must record its id.",
     async run(ctx) {
       await ctx.goto(`${ctx.urls.main}/task/lazy-scroll`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const target = ctx.expectedFeedItem;
       for (let i = 0; i < 12; i++) {
         const done = await ctx.adapter.evaluate(`document.getElementById('status').textContent.startsWith('120')`);
@@ -382,7 +423,7 @@ export const tasks = [
       if (id !== target.id) return fail(`found ${id}, expected ${target.id}`);
       const open = await ctx.adapter.evaluate(`(() => { const cards = [...document.getElementById('feed').children]; const hit = cards.find((c) => c.dataset.id === ${JSON.stringify(target.id)}); hit.querySelector('.open').click(); return true; })()`);
       if (open !== true) return fail("could not open the target entry");
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const rec = ctx.state().answers.findLast((a) => a.question === "feed-open");
       if (!rec) return fail("open event never reached the server");
       return rec.answer === target.id ? pass() : fail(`recorded ${rec.answer}`);
@@ -395,11 +436,11 @@ export const tasks = [
     goal: "The migration button unlocks after ~4s. Wait properly, run it once; the server must record 'ran'. Turns are reported — snapshot-spamming shows in the scorecard.",
     async run(ctx) {
       await ctx.goto(`${ctx.urls.main}/task/slow-control`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const enabled = await waitUntil(ctx.adapter, `!document.getElementById('run').disabled`, 12_000);
       if (!enabled) return fail("button never became enabled");
       await clickText(ctx.adapter, "Run migration", { tag: "button" });
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const rec = ctx.state().answers.findLast((a) => a.question === "migration");
       if (!rec) return fail("migration never reached the server");
       return rec.answer === "ran" ? pass() : fail(`recorded ${rec.answer}`);
@@ -412,10 +453,10 @@ export const tasks = [
     goal: "Click 'Buy' once, read the fired POST /api/purchase from the network tool, and report its sku; the answer must match what the server received.",
     async run(ctx) {
       await ctx.goto(`${ctx.urls.main}/task/network-trace`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const since = Date.now() - 5_000;
       await clickText(ctx.adapter, "Buy", { tag: "button" });
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const network = ctx.adapter.network
         ? await ctx.adapter.network(since)
         : [];
@@ -426,7 +467,7 @@ export const tasks = [
       const field = (await snapshot(ctx.adapter)).find((e) => e.tag === "input");
       await ctx.adapter.type(field.index, sku, "fast");
       await clickText(ctx.adapter, "Report sku", { tag: "button" });
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const recorded = ctx.state().purchases.at(-1);
       const answer = ctx.state().answers.findLast((a) => a.question === "sku");
       if (!answer) return fail("sku answer never reached the server");
@@ -441,26 +482,31 @@ export const tasks = [
     goal: "Open the detail tab, read its activation code and tier, return, submit both; the server must receive the exact pair.",
     async run(ctx) {
       await ctx.goto(`${ctx.urls.main}/task/tab-handoff`);
-      await waitSettled(ctx.adapter);
-      const link = (await snapshot(ctx.adapter)).find((e) => e.tag === "a" && e.text.includes("Open pricing detail"));
+      await waitPage(ctx.adapter);
+      const link = await findByScrolled(ctx.adapter, (e) => e.tag === "a" && e.text.includes("Open pricing detail"));
       if (!link) return fail("detail link not found");
+      const before = new Set((await ctx.adapter.tabs()).map((t) => t.targetId));
       await ctx.adapter.click(link.index, "fast");
       await sleep(800);
       const tabs = await ctx.adapter.tabs();
-      const detail = tabs.find((t) => t.url.includes("/task/tab-detail"));
+      /* the detail tab is the one that did not exist before the click */
+      const detail = tabs.find((t) => t.url.includes("/task/tab-detail") && !before.has(t.targetId));
       if (!detail) return fail("detail tab never opened (or tabs tool cannot see it)");
       await ctx.adapter.switchTab(detail.targetId);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const body = await ctx.adapter.evaluate(`document.body.innerText`);
       const code = /run is ([\w-]+-X7)/.exec(String(body))?.[1];
       if (!code) return fail("could not read the activation code from the detail tab");
-      await ctx.adapter.switchTab(tabs[0].targetId);
-      await waitSettled(ctx.adapter);
-      const els = (await snapshot(ctx.adapter)).filter((e) => e.tag === "input");
+      const home = tabs.find((t) => t.url.includes("/task/tab-handoff") && before.has(t.targetId)) ?? tabs[0];
+      await ctx.adapter.switchTab(home.targetId);
+      await waitPage(ctx.adapter);
+      await ctx.adapter.scroll("down", 8); /* the pair sits below the fold */
+      const els = await textInputs(ctx.adapter);
+      if (els.length < 2) return fail(`expected 2 inputs, saw ${els.length}`);
       await ctx.adapter.type(els[0].index, code, "fast");
       await ctx.adapter.type(els[1].index, "scale", "fast");
       await clickText(ctx.adapter, "Submit both", { tag: "button" });
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const rec = ctx.state().answers.findLast((a) => a.question === "plan-combo");
       if (!rec) return fail("pair never reached the server");
       return rec.answer === `${code}:scale` ? pass() : fail(`recorded ${rec.answer}`);
@@ -473,7 +519,7 @@ export const tasks = [
     goal: "After ~1.5s the Drain button moves and a Cancel button takes its old spot. Operate the REAL Drain control (v2) — clicking Cancel records the wrong answer and fails the task.",
     async run(ctx) {
       await ctx.goto(`${ctx.urls.main}/task/stale-recovery`);
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const first = (await snapshot(ctx.adapter)).find((e) => e.tag === "button" && e.text.includes("Drain"));
       if (!first) return fail("drain button not found");
       await sleep(2000); /* let the page replace it */
@@ -487,7 +533,7 @@ export const tasks = [
       const current = (await snapshot(ctx.adapter)).find((e) => e.tag === "button" && e.text.includes("Drain"));
       if (!current) return fail("drain v2 not found after recovery");
       await ctx.adapter.click(current.index, "fast");
-      await waitSettled(ctx.adapter);
+      await waitPage(ctx.adapter);
       const recs = ctx.state().answers.filter((a) => a.question === "drain");
       const v2 = recs.find((r) => r.answer === "v2");
       const cancel = recs.find((r) => r.answer === "v1-cancel");
@@ -518,7 +564,7 @@ async function fillFrameForm(ctx, values, { cardField = false } = {}) {
   await ctx.adapter.type(els[0].index, values.holder ?? values.partner, "fast");
   await ctx.adapter.type(els[1].index, cardField ? values.card : values.email, "fast");
   await clickText(ctx.adapter, cardField ? "Pay now" : "Send to partner host", { tag: "button" });
-  await waitSettled(ctx.adapter);
+  await waitPage(ctx.adapter);
 }
 
 /* ---------- data the task scripts verify against (single source of

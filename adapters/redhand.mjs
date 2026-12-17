@@ -62,7 +62,13 @@ export default class RedhandAdapter {
   }
 
   async waitSettled() {
-    await this.driver.call("browser_wait_settled", {});
+    /* best-effort: a navigation mid-wait surfaces as a tool error — the
+       caller's next snapshot reinstalls and proceeds, so swallow it here */
+    try {
+      await this.driver.call("browser_wait_settled", {});
+    } catch {
+      /* navigation or timeout — not a task failure */
+    }
   }
 
   async awaitCondition(spec) {

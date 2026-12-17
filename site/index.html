@@ -248,13 +248,30 @@ npm run bench -- \
   <div class="wrap">
     <div class="center rv">
       <p class="eyebrow">Results</p>
-      <h2 class="h2">First official runs are pending.</h2>
+      <h2 class="h2">First official scorecards are in.</h2>
       <p class="lead">The <b>results/</b> directory in the repo is the public record: one JSON per run —
       label, server, harness version, nonce, per-task pass/turns/output/time. Nothing gets quoted
       in prose until it came out of this harness. That rule applies to everyone, including the
       author of redhand.</p>
-      <p class="lead" style="margin-top:14px"><b>v0.1.0</b> shipped the harness. <b>v0.2.0</b> is the first version official runs are recorded against.</p>
     </div>
+    <div class="tbl rv">
+      <table>
+        <thead><tr><th>server</th><th>bench</th><th>score</th><th>turns</th><th>output</th><th>wall</th><th>open task</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>redhand-mcp 4.0.3 (CDP)</td><td>v0.2.0</td><td><b>15/18</b></td><td>243</td><td>21.6 kB</td><td>276 s</td><td>t09 · t10 · t17</td>
+          </tr>
+          <tr>
+            <td>redhand-mcp 4.0.4 (CDP)</td><td>v0.2.0</td><td><b>17/18</b></td><td>273</td><td>27.0 kB</td><td>380 s</td><td>t09</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="lead center" style="margin-top:18px">The 4.0.3 run found two real bugs — input to backgrounded
+    tabs hung after <b>browser_switch_tab</b>, and in-frame clicks drifted off target after a scroll shift.
+    Both shipped as fixes in <b>4.0.4</b>, and the scorecard moved 15 → 17. The remaining open task,
+    <b>t09</b>, descends a <i>genuinely</i> cross-origin iframe — an honest capability line for
+    DOM-walking operators. Nonces and per-task records: <a href="https://github.com/theredhacker0345/operatorbench/tree/main/results">results/</a>.</p>
   </div>
 </section>
 

@@ -9,6 +9,8 @@
 If your tool claims it drives a browser better, it takes this exam.
 The scorecard is the argument.
 
+**Live site: <https://theredhacker0345.github.io/operatorbench>**
+
 `18 tasks` · `server-truth verified` · `per-run nonces` · `open adapter contract`
 
 [![selftest](https://github.com/theredhacker0345/operatorbench/actions/workflows/selftest.yml/badge.svg)](https://github.com/theredhacker0345/operatorbench/actions/workflows/selftest.yml)

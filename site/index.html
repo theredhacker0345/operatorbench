@@ -142,13 +142,13 @@ footer p{margin-bottom:8px}
     </div>
     <div class="mock">
       <div class="bar"><i></i><i></i><i></i></div>
-      <div class="term"><span class="c-dim">$</span> npm run bench -- --server "npx redhand-mcp"
+      <div class="term"><span class="c-dim">$</span> npm run bench -- --server "npx your-mcp-server"
 
 <span class="c-ok">✓</span> t01-register-basic        <span class="c-dim">4 turns · 8.2kB · 11.9s</span>
 <span class="c-ok">✓</span> t09-iframe-cross-origin   <span class="c-dim">6 turns · 9.1kB · 14.2s</span>
 <span class="c-red">✗</span> t11-upload-single         <span class="c-dim">upload never reached the server</span>
 
-<span class="c-dim">== OPERATORBENCH: redhand ==</span>  <span class="c-dim">illustration — real runs in results/</span></div>
+<span class="c-dim">== OPERATORBENCH: your-server ==</span>  <span class="c-dim">illustration — real runs in results/</span></div>
     </div>
   </div>
 </header>
@@ -219,7 +219,7 @@ footer p{margin-bottom:8px}
       <p class="eyebrow">The adapter contract</p>
       <h2 class="h2">Twelve methods. The whole contract.</h2>
       <p class="lead">Tasks never name a server's tools. Each server ships one adapter mapping its
-      vocabulary onto the interface — the redhand adapter is the template. A missing capability
+      vocabulary onto the interface — the shipped reference adapter is the template. A missing capability
       fails its tasks honestly: no upload tool fails t11/t12; no frame piercing fails t08–t10.</p>
     </div>
     <div class="grid g2" style="margin-top:44px">
@@ -229,12 +229,12 @@ footer p{margin-bottom:8px}
 npm run selftest
 
 npm run bench -- \
-  --server "npx redhand-mcp" \
-  --label redhand</pre>
+  --server "npx your-mcp-server" \
+  --label your-server</pre>
       </div>
       <div class="card rv">
         <p class="eyebrow" style="color:var(--dim)">Submit your server</p>
-        <pre style="margin-top:16px">1. read adapters/redhand.mjs (~100 lines)
+        <pre style="margin-top:16px">1. read the reference adapter (~100 lines)
 2. write adapters/your-server.mjs
 3. attach a browser your way
 4. run the bench, commit results/
@@ -267,11 +267,10 @@ npm run bench -- \
         </tbody>
       </table>
     </div>
-    <p class="lead center" style="margin-top:18px">The 4.0.3 run found two real bugs — input to backgrounded
-    tabs hung after <b>browser_switch_tab</b>, and in-frame clicks drifted off target after a scroll shift.
-    Both shipped as fixes in <b>4.0.4</b>, and the scorecard moved 15 → 17. The remaining open task,
-    <b>t09</b>, descends a <i>genuinely</i> cross-origin iframe — an honest capability line for
-    DOM-walking operators. Nonces and per-task records: <a href="https://github.com/theredhacker0345/operatorbench/tree/main/results">results/</a>.</p>
+    <p class="lead center" style="margin-top:18px">Scores are measured, not claimed: every row links to
+    its full per-task record with the nonce it ran under, in
+    <a href="https://github.com/theredhacker0345/operatorbench/tree/main/results">results/</a>.
+    Send a PR with your adapter and your row lands the same way.</p>
   </div>
 </section>
 
@@ -293,17 +292,12 @@ npm run bench -- \
       <div class="brand" style="margin-bottom:10px"><i>ob</i>operatorbench</div>
       <p>The fixed exam for browser-operating tools. Built by
       <a href="https://github.com/theredhacker0345" target="_blank" rel="noopener">theredhacker0345</a> —
-      <a href="https://github.com/theredhacker0345/redhand" target="_blank" rel="noopener">redhand</a>
-      takes it like everyone else.</p>
+      the author's own browser tool takes the same exam as everyone else.</p>
     </div>
     <div>
       <p><a href="https://github.com/theredhacker0345/operatorbench" target="_blank" rel="noopener">GitHub ↗</a></p>
       <p><a href="https://github.com/theredhacker0345/operatorbench/tree/main/results" target="_blank" rel="noopener">results/ ↗</a></p>
       <p><a href="https://github.com/theredhacker0345/operatorbench/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 ↗</a></p>
-    </div>
-    <div>
-      <p><a href="https://github.com/theredhacker0345/redhand" target="_blank" rel="noopener">redhand ↗</a></p>
-      <p><a href="https://www.npmjs.com/package/redhand-mcp" target="_blank" rel="noopener">redhand-mcp ↗</a></p>
     </div>
   </div>
 </footer>

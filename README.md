@@ -20,6 +20,8 @@ The scorecard is the argument.
 
 [How scoring works](#how-scoring-works) · [Anti-gaming](#anti-gaming-by-construction) · [The tasks](#the-tasks) · [Adapter contract](#the-adapter-contract) · [Running](#running) · [Results](#results) · [FAQ](#faq)
 
+**Docs:** [Task definitions & pass conditions](docs/TASKS.md) · [Contributing / submission guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [The results record](results/README.md)
+
 </div>
 
 ---
@@ -116,8 +118,8 @@ tasks 14/18 · turns 96 · output 71.3kB · wall 84.2s
 | t06 | find one qualifying record across 5 paginated pages | navigation + reading |
 | t07 | open AND closed shadow roots | piercing depth |
 | t08 | form inside a same-origin iframe | frame handling |
-| t09 | payment widget in a cross-origin iframe (same-site, OOPIF) | OOPIF piercing |
-| t10 | frame within a frame (two origin crossings) | nested offset composition |
+| t09 | payment widget in a cross-origin iframe (OOPIF) | out-of-process frame handling |
+| t10 | frame within a frame (two same-origin hops) | nested offset composition |
 | t11 | upload one PNG (checksum verified) | file-input support |
 | t12 | upload two files, both verified | multi-file support |
 | t13 | hover reveals a menu, then click inside it | real hover events |
@@ -126,6 +128,11 @@ tasks 14/18 · turns 96 · output 71.3kB · wall 84.2s
 | t16 | click Buy, read the fired request's sku, report it | network observation |
 | t17 | open a second tab, carry a value back | tab surface |
 | t18 | control replaced mid-flight; decoy takes its spot | stale-index detection |
+
+Every task's fixture layout, exact server-side pass check, and timing
+tolerances are documented in **[docs/TASKS.md](docs/TASKS.md)** — the pass
+conditions are public by design: the exam tests whether a tool can meet a
+stated bar, not whether it can guess a hidden one.
 
 ## The adapter contract
 
@@ -242,9 +249,15 @@ The exam is the product, so versions track the **exam**:
 | **PATCH** | fixes with zero scoring effect | fully comparable |
 
 - Every scoring-relevant change ships a **GitHub release with a tag** — the
-  release notes say what changed about the exam and why.
+  release notes say what changed about the exam and why. The change history
+  lives in [CHANGELOG.md](CHANGELOG.md).
 - Every `results/*.json` records the harness version that ran it. A scorecard
   without a version is not a scorecard.
+- **Determinism statement:** fixture pages are generated per run from a nonce
+  through a seeded RNG — same nonce, same pages, same expected records. Pass
+  conditions compare server-recorded truth carrying that nonce. The only
+  non-determinism is declared per task (t15's ~4s unlock, t18's ~1.5s swap),
+  and those tasks check outcomes, not milliseconds.
 - No npm package: the harness is source-only on purpose. It exists to be
   read, run, and PR'd against — not installed.
 
@@ -278,8 +291,12 @@ harness bug — open an issue and it gets closed for everyone.
 
 ## Contributing
 
+See **[CONTRIBUTING.md](CONTRIBUTING.md)** for the full submission guide —
+the exact path from "my tool drives a browser" to a leaderboard row. In short:
+
 - **Adapters** — PR `adapters/<server>.mjs` following
   [`adapters/redhand.mjs`](adapters/redhand.mjs).
+- **Scorecards** — the harness-produced `results/<label>.json` in the same PR.
 - **Tasks** — propose scenarios that separate real capability from
   marketing: server-verified, deterministic, impossible to pass without the
   capability the task names.

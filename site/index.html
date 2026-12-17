@@ -2,114 +2,119 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OperatorBench — the fixed exam for browser-operating tools</title>
-<meta name="description" content="18 deterministic browser-operator tasks, verified against server truth with per-run nonces. Any MCP browser server takes the same exam — scored on pass, turns, output and time.">
-<meta property="og:title" content="OperatorBench — Browser tools claim. The exam decides.">
-<meta property="og:description" content="18 server-truth-verified operator tasks, per-run nonces, open adapter contract.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="OperatorBench — Browser tools claim. The exam decides.">
-<meta name="twitter:description" content="18 server-truth-verified operator tasks, per-run nonces, open adapter contract.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23E5484D'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='16' font-weight='bold' fill='white' text-anchor='middle'%3Eob%3C/text%3E%3C/svg%3E">
+<meta name="description" content="18 deterministic browser-operator tasks, verified against server truth with per-run nonces. Any browser-operating tool takes the same exam — scored on pass, turns, output and time.">
+<meta property="og:title" content="OperatorBench">
+<meta property="og:description" content="18 server-truth-verified operator tasks, per-run nonces, one adapter file to enter.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23FF3B4E'/><text x='16' y='22' font-size='16' font-weight='800' font-family='monospace' fill='white' text-anchor='middle'>ob</text></svg>">
 <style>
 :root{
-  --bg:#0A0C12; --panel:#0D0F15; --text:#F5F6F8; --dim:#8B93A5; --faint:#5F6875;
-  --red:#E5484D; --red-soft:rgba(229,72,77,.55); --ok:#5BD08B;
-  --line:rgba(255,255,255,.08);
-  --mono:ui-monospace,"Cascadia Code",SFMono-Regular,Menlo,Consolas,monospace;
-  --sans:system-ui,-apple-system,"Segoe UI Variable Display","Segoe UI",Roboto,sans-serif;
+  --bg:#0B0C10; --panel:#12141A; --panel2:#171A21; --line:#23262F;
+  --text:#E6E9EF; --dim:#8B93A5; --faint:#5A6070;
+  --red:#FF3B4E; --green:#3ECF8E; --amber:#F5A623; --blue:#5AA7FF;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:var(--bg);scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
-::selection{background:rgba(229,72,77,.25)}
-a{color:inherit;text-decoration:none}
-.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(20px,4vw,40px)}
-.sect{padding:clamp(88px,12vh,150px) 0;position:relative}
-.eyebrow{font-family:var(--mono);font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--red);font-weight:500}
-.h2{font-size:clamp(32px,4.8vw,56px);line-height:1.07;letter-spacing:-.035em;font-weight:650;margin-top:18px}
-.lead{color:var(--dim);font-size:clamp(15px,1.6vw,17px);line-height:1.7;max-width:640px;margin-top:20px}
-.center{text-align:center}.center .h2,.center .lead{margin-left:auto;margin-right:auto}
-.rv{opacity:0;transform:translateY(22px);transition:opacity .8s cubic-bezier(.19,1,.22,1),transform .8s cubic-bezier(.19,1,.22,1)}
-.rv.in{opacity:1;transform:none}
-@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:100px;font-weight:560;font-size:15px;transition:transform .18s cubic-bezier(.19,1,.22,1),border-color .18s,background .18s}
-.btn.dark{background:#fff;color:#0A0C12}
-.btn.dark:hover{transform:translateY(-2px)}
-.btn.ghost{border:1px solid rgba(255,255,255,.2);color:#fff}
-.btn.ghost:hover{transform:translateY(-2px);border-color:#fff}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:15px/1.6 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--text);text-decoration:none}
+a:hover{color:var(--red)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+.center{text-align:center}
+.note{color:var(--faint);font-size:13.5px;line-height:1.55}
+code,.mono{font-family:var(--mono);font-size:.92em}
 /* nav */
-.nav{position:sticky;top:0;z-index:100;background:rgba(10,12,18,.82);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
-.nav.scrolled{border-bottom-color:var(--line)}
-.nav .in{display:flex;align-items:center;justify-content:space-between;padding:14px clamp(20px,4vw,40px);max-width:1080px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:700;font-size:15px}
-.brand i{width:26px;height:26px;border-radius:7px;background:var(--red);display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;font-family:var(--mono)}
-.nav .links{display:flex;gap:26px;font-size:14px;color:var(--dim)}
+.nav{position:sticky;top:0;z-index:50;background:rgba(11,12,16,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav .in{max-width:1120px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:26px}
+.brand{font-weight:800;font-size:17px;display:flex;align-items:center;gap:9px}
+.brand i{font-style:normal;font-family:var(--mono);font-size:11px;background:var(--red);color:#fff;border-radius:5px;padding:3px 6px}
+.nav .links{display:flex;gap:20px;margin-left:auto;font-size:14px;color:var(--dim)}
+.nav .links a{color:var(--dim)}
 .nav .links a:hover{color:var(--text)}
-@media (max-width:860px){.nav .links{display:none}}
+.btn{display:inline-block;border:1px solid var(--line);border-radius:9px;padding:10px 20px;font-size:14px;font-weight:600}
+.btn.dark{background:var(--red);border-color:var(--red);color:#fff}
+.btn.dark:hover{color:#fff;filter:brightness(1.08)}
+.btn.ghost:hover{border-color:var(--dim)}
+/* type */
+.sect{padding:clamp(72px,10vh,120px) 0;position:relative}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.eyebrow .n{color:var(--faint)}
+.h2{font-size:clamp(26px,3.4vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.lead{color:var(--dim);font-size:15.5px;margin-top:14px}
+.lead b{color:var(--text);font-weight:600}
+.h2+.lead{max-width:760px}
+.center .lead{margin-left:auto;margin-right:auto}
 /* hero */
-#hero{padding:clamp(70px,10vh,120px) 0 60px;position:relative;overflow:hidden}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
-.b1{width:480px;height:480px;background:rgba(229,72,77,.13);top:-180px;left:-140px}
-.b2{width:560px;height:560px;background:rgba(112,88,255,.07);bottom:-240px;right:-180px}
-#hero .eyebrow{display:flex;justify-content:center}
-#hero h1{font-size:clamp(44px,7.4vw,92px);line-height:1.02;letter-spacing:-.045em;font-weight:700;text-align:center;margin-top:24px}
-#hero h1 .r{color:var(--red)}
-#hero .sub{color:var(--dim);font-size:clamp(16px,1.9vw,19px);line-height:1.65;max-width:640px;margin:26px auto 0;text-align:center}
-#hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:36px}
-/* stats */
-.stats{display:flex;margin:56px auto 0;border:1px solid var(--line);border-radius:14px;background:rgba(13,15,21,.7);max-width:820px;overflow:hidden}
-.stats span{flex:1;padding:16px 8px;text-align:center;font-family:var(--mono);font-size:11.5px;color:var(--dim);border-right:1px solid var(--line)}
-.stats span:last-child{border-right:none}
-.stats b{display:block;color:var(--text);font-size:17px;font-weight:640;margin-bottom:3px}
-@media (max-width:720px){.stats{flex-wrap:wrap}.stats span{min-width:50%;border-bottom:1px solid var(--line)}}
-/* marquee */
-.marq{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;overflow:hidden;background:var(--panel);
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.marq .track{display:flex;width:max-content;animation:marq 34s linear infinite}
-.marq span{font-family:var(--mono);font-size:13px;color:var(--dim);display:flex;align-items:center;gap:34px;padding-right:34px;white-space:nowrap}
-.marq span::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--red);opacity:.7}
-@keyframes marq{to{transform:translateX(-50%)}}
-/* terminal */
-.mock{margin:56px auto 0;max-width:760px;border-radius:14px;background:var(--panel);border:1px solid rgba(255,255,255,.07);box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden}
-.mock .bar{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line)}
-.mock .bar i{width:9px;height:9px;border-radius:50%;background:#242832}
-.mock .bar i:first-child{background:var(--red)}
-.term{font-family:var(--mono);font-size:clamp(11px,1.5vw,14px);line-height:2;padding:18px 22px 22px;color:#C9D0DA;white-space:pre-wrap}
-.c-dim{color:var(--faint)}.c-ok{color:var(--ok)}.c-red{color:#FF6B72}
+#hero{padding:clamp(64px,9vh,110px) 0 clamp(48px,6vh,72px);overflow:hidden}
+#hero .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.16;pointer-events:none}
+#hero .b1{width:520px;height:520px;background:var(--red);top:-180px;right:-120px}
+#hero .b2{width:380px;height:380px;background:var(--blue);bottom:-160px;left:-100px;opacity:.08}
+#hero h1{font-size:clamp(36px,5.2vw,58px);font-weight:800;letter-spacing:-.03em;line-height:1.06;margin-top:10px}
+#hero .r{color:var(--red)}
+#hero .sub{color:var(--dim);font-size:16.5px;max-width:640px;margin-top:18px}
+#hero .sub b{color:var(--text);font-weight:600}
+.cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.stats{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
+.stats span{font-size:13px;color:var(--dim)}
+.stats b{display:block;font-size:16px;color:var(--text);font-weight:700;font-family:var(--mono)}
+.mock{margin-top:38px;border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;max-width:860px}
+.mock .bar{display:flex;gap:6px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.mock .bar i{width:10px;height:10px;border-radius:50%;background:#2A2E38}
+.term{font-family:var(--mono);font-size:12.8px;line-height:1.75;padding:16px 18px;white-space:pre-wrap;color:var(--text)}
+.c-dim{color:var(--faint)} .c-ok{color:var(--green)} .c-red{color:var(--red)}
+/* tables */
+.tbl{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-top:36px;overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:820px}
+.tbl th{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td.num,.tbl th.num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td.dt{font-family:var(--mono);white-space:nowrap}
+.tbl .score{font-family:var(--mono);font-weight:700;font-size:14.5px}
+.tbl a.rec{font-family:var(--mono);font-size:12px;color:var(--dim)}
+.tbl a.rec:hover{color:var(--red)}
+.badge{display:inline-block;font-family:var(--mono);font-size:10.5px;border:1px solid var(--line);border-radius:5px;padding:2px 7px;color:var(--dim);white-space:nowrap}
+.badge.au{border-color:#3A4250;color:var(--dim)}
 /* cards */
-.grid{display:grid;gap:16px;margin-top:52px}
-.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
-@media (max-width:860px){.g3,.g2{grid-template-columns:1fr}}
-.card{border:1px solid var(--line);border-radius:16px;padding:30px 28px;background:var(--panel);transition:transform .25s cubic-bezier(.19,1,.22,1),border-color .25s}
-.card:hover{transform:translateY(-4px);border-color:rgba(229,72,77,.35)}
-.card .no{font-family:var(--mono);font-size:12px;color:var(--faint)}
-.card h3{font-size:17px;font-weight:650;margin:12px 0 10px}
-.card p{color:var(--dim);font-size:14.5px;line-height:1.7}
-/* table */
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel);margin-top:44px}
-table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
-th,td{padding:13px 18px;text-align:left;border-bottom:1px solid var(--line)}
-th{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
-td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--dim);white-space:nowrap}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover td{background:rgba(229,72,77,.04)}
-/* code block */
-pre{background:#07080B;border:1px solid var(--line);border-radius:12px;padding:18px 22px;font-family:var(--mono);font-size:14px;color:#E6EAF0;overflow-x:auto;line-height:1.8}
-/* install */
-#outro{background:#07080B;border:1px solid var(--line);border-radius:24px;position:relative;overflow:hidden}
-#outro .wrap{padding-top:clamp(64px,8vh,100px);padding-bottom:clamp(64px,8vh,100px);text-align:center}
-#outro .eyebrow{color:#FF8A8E;display:flex;justify-content:center}
-#outro .h2{color:#fff;margin-left:auto;margin-right:auto}
-#outro .lead{color:#9BA3AD;margin-left:auto;margin-right:auto}
-#outro .btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:32px}
-#outro .btn.dark{background:var(--red);color:#fff}
-#outro .note{margin-top:24px;color:#7A828D;font-size:13.5px}
-/* footer */
-footer{border-top:1px solid var(--line);padding:48px 0 60px;color:var(--dim);font-size:14px;margin-top:clamp(80px,10vh,120px)}
-footer .cols{display:flex;justify-content:space-between;gap:32px;flex-wrap:wrap}
-footer a:hover{color:var(--red)}
-footer p{margin-bottom:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid.g3{grid-template-columns:repeat(3,1fr)}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:22px}
+.card .lead{margin-top:10px;font-size:14px}
+/* task cards */
+.tier{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;border-radius:5px;padding:2px 8px;margin-right:6px}
+.tier.core{background:rgba(62,207,142,.12);color:var(--green)}
+.tier.adv{background:rgba(90,167,255,.12);color:var(--blue)}
+.tier.hard{background:rgba(245,166,35,.14);color:var(--amber)}
+.tier.frontier{background:rgba(255,59,78,.14);color:var(--red)}
+.cap{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.tcard{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:16px 18px}
+.tcard .tid{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.tcard h3{font-size:14.5px;font-weight:700;margin:6px 0 8px;line-height:1.35}
+.tcard p{font-size:13px;color:var(--dim);line-height:1.55}
+.tcard .pass{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--dim)}
+.tcard .pass b{color:var(--green);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:13px;color:var(--dim);align-items:center}
+/* faq */
+details{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0 20px;margin-top:12px}
+summary{cursor:pointer;padding:15px 0;font-weight:600;font-size:14.5px;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--faint);font-family:var(--mono)}
+details[open] summary::after{content:"–"}
+details p{padding:0 0 16px;color:var(--dim);font-size:14px}
+details p b{color:var(--text)}
+details p code{background:var(--panel2);border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:.9em}
+/* pre */
+pre{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.65;overflow-x:auto;color:#C9CFD9}
+/* outro + footer */
+#outro{border-top:1px solid var(--line);padding:clamp(56px,8vh,90px) 0}
+#outro .btns{display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);padding:40px 0 56px;color:var(--faint);font-size:13.5px}
+footer .cols{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+footer a{color:var(--dim)}
+/* reveal */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .5s ease}
+.rv.in{opacity:1;transform:none}
+@media(max-width:820px){.grid,.grid.g3{grid-template-columns:1fr}.nav .links{display:none}}
 </style>
 </head>
 <body>
@@ -117,64 +122,159 @@ footer p{margin-bottom:8px}
 <nav class="nav">
   <div class="in">
     <a class="brand" href="#"><i>ob</i>operatorbench</a>
-    <div class="links"><a href="#scoring">Scoring</a><a href="#tasks">Tasks</a><a href="#how">How it works</a><a href="#submit">Submit</a><a href="#results">Results</a></div>
-    <a class="btn ghost" style="padding:9px 18px;font-size:13.5px" href="https://github.com/theredhacker0345/operatorbench" target="_blank" rel="noopener">GitHub ↗</a>
+    <div class="links"><a href="#leaderboard">Leaderboard</a><a href="#methodology">Methodology</a><a href="#tasks">Tasks</a><a href="#submit">Submit</a><a href="#faq">FAQ</a></div>
+    <a class="btn ghost" style="padding:8px 16px;font-size:13px" href="https://github.com/theredhacker0345/operatorbench" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
 </nav>
 
-<header class="sect" id="hero">
+<header id="hero">
   <div class="blob b1"></div><div class="blob b2"></div>
   <div class="wrap">
-    <p class="eyebrow">The fixed exam for browser-operating tools</p>
+    <p class="eyebrow">bench v0.2 · 18 tasks · deterministic</p>
     <h1>Browser tools claim.<br><span class="r">The exam decides.</span></h1>
-    <p class="sub">18 deterministic operator tasks, verified against what the
-    server received — never what the page shows. Any MCP browser server takes
-    the same exam, scored on pass · turns · output · time.</p>
+    <p class="sub">OperatorBench is a fixed, deterministic exam for tools that operate a real browser —
+    MCP servers, CLIs, agent libraries. Eighteen tasks. Pass conditions verified against
+    <b>what the fixture server received</b>, never what the page shows. Scored on
+    <b>pass · turns · output bytes · wall time</b>.</p>
     <div class="cta">
-      <a class="btn dark" href="https://github.com/theredhacker0345/operatorbench" target="_blank" rel="noopener">Read the harness</a>
+      <a class="btn dark" href="#leaderboard">View the leaderboard</a>
       <a class="btn ghost" href="#submit">Submit your server</a>
     </div>
     <div class="stats">
-      <span><b>18</b>tasks</span>
+      <span><b>18</b>fixed tasks</span>
       <span><b>server truth</b>verification</span>
-      <span><b>per-run</b>nonces</span>
-      <span><b>16-method</b>adapter surface</span>
+      <span><b>per-run</b>nonce</span>
+      <span><b>16-method</b>adapter contract</span>
+      <span><b>4</b>metrics per task</span>
     </div>
     <div class="mock">
       <div class="bar"><i></i><i></i><i></i></div>
-      <div class="term"><span class="c-dim">$</span> npm run bench -- --server "npx your-mcp-server"
+      <div class="term"><span class="c-dim">$</span> operatorbench --server "npx your-mcp-server" --label your-server
 
-<span class="c-ok">✓</span> t01-register-basic        <span class="c-dim">4 turns · 8.2kB · 11.9s</span>
-<span class="c-ok">✓</span> t09-iframe-cross-origin   <span class="c-dim">6 turns · 9.1kB · 14.2s</span>
-<span class="c-red">✗</span> t11-upload-single         <span class="c-dim">upload never reached the server</span>
+<span class="c-ok">✓</span> t01-register-basic        <span class="c-dim">18 turns · 4.0kB · 14.5s</span>
+<span class="c-ok">✓</span> t07-shadow-controls       <span class="c-dim">21 turns · 2.7kB · 16.1s</span>
+<span class="c-red">✗</span> t09-iframe-cross-origin   <span class="c-dim">frame form fields not visible (saw 0 inputs)</span>
+<span class="c-dim">…</span>
 
-<span class="c-dim">== OPERATORBENCH: your-server ==</span>  <span class="c-dim">illustration — real runs in results/</span></div>
+<span class="c-dim">== OPERATORBENCH: your-server ==</span>
+<span class="c-dim">tasks 17/18 · turns 273 · output 27.0kB · wall 380s</span>
+<span class="c-dim">results written to results/your-server.json</span></div>
     </div>
   </div>
 </header>
 
-<div class="marq" aria-hidden="true">
-  <div class="track" id="track">
-    <span>server-truth verification</span><span>per-run nonces</span><span>cross-origin frames (same-site, OOPIF)</span>
-    <span>closed shadow roots</span><span>sha256-verified uploads</span><span>turn + byte accounting</span>
-    <span>stale-index decoys</span><span>open adapter contract</span><span>zero external sites</span>
+<section class="sect" id="leaderboard" style="padding-top:clamp(40px,6vh,64px)">
+  <div class="wrap">
+    <div class="rv">
+      <p class="eyebrow"><span class="n">01</span> Leaderboard</p>
+      <h2 class="h2">Every entry is a harness run. Nothing else counts.</h2>
+      <p class="lead">One row per server version, on the current bench version. Each row links its full
+      per-task record — the JSON the harness wrote, with the nonce it ran under. Re-run it yourself;
+      the record is the receipt.</p>
+    </div>
+    <div class="tbl rv">
+      <table>
+        <thead><tr>
+          <th>Server</th><th>Score</th><th class="num">Turns</th><th class="num">Output</th><th class="num">Wall</th>
+          <th>Open tasks</th><th>Bench</th><th>Date</th><th>Run by</th><th>Record</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td>redhand-mcp <span class="badge">4.0.4</span> <span class="badge">CDP</span></td>
+            <td class="score">17/18</td>
+            <td class="num">273</td>
+            <td class="num">27.0&nbsp;kB</td>
+            <td class="num">380&nbsp;s</td>
+            <td><span class="badge">t09</span></td>
+            <td class="mono">v0.2.0</td>
+            <td class="dt">2026-12-17</td>
+            <td><span class="badge au">author-run</span></td>
+            <td><a class="rec" href="https://github.com/theredhacker0345/operatorbench/blob/main/results/redhand-cdp.json" target="_blank" rel="noopener">redhand-cdp.json ↗</a></td>
+          </tr>
+          <tr>
+            <td>redhand-mcp <span class="badge">4.0.3</span> <span class="badge">CDP</span></td>
+            <td class="score">15/18</td>
+            <td class="num">243</td>
+            <td class="num">21.6&nbsp;kB</td>
+            <td class="num">277&nbsp;s</td>
+            <td><span class="badge">t09</span> <span class="badge">t10</span> <span class="badge">t17</span></td>
+            <td class="mono">v0.2.0</td>
+            <td class="dt">2026-12-17</td>
+            <td><span class="badge au">author-run</span></td>
+            <td><a class="rec" href="https://github.com/theredhacker0345/operatorbench/blob/591af08/results/redhand-cdp.json" target="_blank" rel="noopener">redhand-cdp.json ↗</a></td>
+          </tr>
+          <tr>
+            <td colspan="10" style="color:var(--faint);font-style:italic">Your server takes this row. See <a href="#submit" style="color:var(--dim)">Submit</a>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note rv" style="margin-top:16px">"author-run" means the run was performed by the harness author's own
+    tooling under the same harness, fixtures and nonce discipline as any submission — no special path exists.
+    Independent re-runs are welcome and land as the same row with your name. Score is pass count over 18;
+    turns and bytes are what your tool spent getting there. A lower score with far fewer turns is a
+    legitimate trade-off the table keeps visible.</p>
   </div>
-</div>
+</section>
 
-<section class="sect" id="scoring">
+<section class="sect" id="methodology" style="padding-top:0">
   <div class="wrap">
     <div class="center rv">
-      <p class="eyebrow">How scoring works</p>
-      <h2 class="h2">Four numbers. No marketing.</h2>
-      <p class="lead">Pass/fail comes from the fixture server's state store — exact form payloads,
-      sha256 uploads, answered ids. Turns and output bytes are counted inside the driver,
-      including retries and re-snapshots. There is no model in the loop: the scripts measure
-      the tool suite's ceiling, identically for every competitor.</p>
+      <p class="eyebrow"><span class="n">02</span> Methodology</p>
+      <h2 class="h2">The instrument, precisely.</h2>
     </div>
-    <div class="grid g3">
-      <div class="card rv"><span class="no">01</span><h3>Pass / fail — server truth</h3><p>The right bytes must reach the right endpoint. A tool that "looks like it worked" but never delivered the payload fails.</p></div>
-      <div class="card rv"><span class="no">02</span><h3>Turns — the cost of precision</h3><p>Every MCP round-trip counts, including re-snapshots and retries. Precision surfaces score low; guess-and-resnapshot loops score high.</p></div>
-      <div class="card rv"><span class="no">03</span><h3>Output kB — the context bill</h3><p>Every byte returned to the caller is counted. Two servers can pass with equal turns while one floods the model's context — now that shows.</p></div>
+    <div class="tbl rv">
+      <table>
+        <thead><tr><th>Metric</th><th>Definition</th><th>Why it is on the card</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">pass</td><td>Per task: the fixture server received what the task demanded — exact field values, exact file bytes (sha256), the request on the wire. Checked against the harness's own record of truth, never the page's claims.</td><td>A page that lies about success fails the task. Success is what reached the server.</td></tr>
+          <tr><td class="mono">turns</td><td>Every tool round-trip between harness and server under test — snapshot, click, type, retries, re-snapshots. Counted at the driver; nothing is free.</td><td>Two servers can pass the same task spending wildly different effort. Turns make the difference visible.</td></tr>
+          <tr><td class="mono">output</td><td>Bytes of tool output returned across those round-trips — the context bill the run pays. Two servers can pass with equal turns while one floods the context.</td><td>Efficiency of observation, not just action.</td></tr>
+          <tr><td class="mono">wall</td><td>Per-task wall-clock seconds, including the server's own waits and humanized timing.</td><td>Patience tasks (t15) are about waiting properly — wall time exposes both slack and spam.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grid g3" style="margin-top:26px">
+      <div class="card rv">
+        <p class="eyebrow" style="color:var(--dim)">Determinism</p>
+        <p class="lead" style="font-size:14px">Fixture pages are generated from a per-run nonce through a
+        seeded RNG — same nonce, same pages, same expected records. Every task's pass condition is a
+        comparison against server-recorded truth carrying that nonce. Timed behaviors (t15's ~4s unlock,
+        t18's ~1.5s swap) have explicit tolerances in their task definitions.</p>
+      </div>
+      <div class="card rv">
+        <p class="eyebrow" style="color:var(--dim)">Anti-gaming</p>
+        <p class="lead" style="font-size:14px">The nonce makes replay impossible: an answer only counts if
+        it was computed inside the run. Adapters are reviewed for task-special-casing — the interface is
+        the whole contract. A scorecard whose interaction tasks pass with implausibly low turns is
+        rejected on sight: the endpoint shortcut is the loudest thing in a results diff.</p>
+      </div>
+      <div class="card rv">
+        <p class="eyebrow" style="color:var(--dim)">Versioning</p>
+        <p class="lead" style="font-size:14px">The harness is semantically versioned (<b>v0.2.0</b>).
+        Tasks, fixtures or scoring change → bench version bumps; old rows stay pinned to the bench
+        version they ran on. A scorecard without its bench version and nonce is not a scorecard.</p>
+      </div>
+    </div>
+    <div class="rv" style="margin-top:34px">
+      <p class="lead"><b>The adapter contract.</b> Tasks never name a server's tools — each server ships
+      one adapter (~100 lines) mapping its vocabulary onto sixteen methods. A missing capability fails
+      its tasks honestly: no upload tool fails t11/t12; no frame piercing fails t08–t10.</p>
+    </div>
+    <div class="tbl rv">
+      <table>
+        <thead><tr><th>Method</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">snapshot({diffOnly})</td><td>indexed interactive elements — index, tag, text, rect</td></tr>
+          <tr><td class="mono">click(i) · hover(i) · type(i, text)</td><td>act on an index from the last snapshot</td></tr>
+          <tr><td class="mono">press(key) · scroll(dir, n) · select(i, value)</td><td>input primitives</td></tr>
+          <tr><td class="mono">upload(i, paths)</td><td>real files into a file input</td></tr>
+          <tr><td class="mono">evaluate(expr)</td><td>JS in the page, JSON result — reading state, never the delivered payload</td></tr>
+          <tr><td class="mono">awaitCondition(spec) · waitSettled() · navigate(url)</td><td>waits and navigation</td></tr>
+          <tr><td class="mono">tabs() · switchTab(id)</td><td>the tab surface</td></tr>
+          <tr><td class="mono">extract(spec) · network(since)</td><td>observation: page data and request log</td></tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </section>
@@ -182,113 +282,91 @@ footer p{margin-bottom:8px}
 <section class="sect" id="tasks" style="padding-top:0">
   <div class="wrap">
     <div class="center rv">
-      <p class="eyebrow">The tasks</p>
-      <h2 class="h2">Each one names the capability it separates.</h2>
+      <p class="eyebrow"><span class="n">03</span> Tasks</p>
+      <h2 class="h2">Eighteen tasks. Every pass condition is public.</h2>
+      <p class="lead">Difficulty is a property of the capability a task isolates, not of how hard it
+      tested one particular tool. The full definitions — fixture layout, exact server checks, timing
+      tolerances — live in <a href="https://github.com/theredhacker0345/operatorbench/blob/main/docs/TASKS.md" style="color:var(--dim)">docs/TASKS.md</a>.</p>
     </div>
-    <div class="tbl rv">
-      <table>
-        <thead><tr><th>id</th><th>scenario</th><th>what it separates</th></tr></thead>
-        <tbody>
-          <tr><td>t01</td><td>6-field registration (select + checkbox)</td><td>basic act-loop completeness</td></tr>
-          <tr><td>t02</td><td>inline validation: fail once, read the errors, correct</td><td>whether the agent can SEE page feedback</td></tr>
-          <tr><td>t03</td><td>login with supplied credentials</td><td>redacted-field typing</td></tr>
-          <tr><td>t04</td><td>3-step wizard, state carried, derived pricing</td><td>multi-surface state</td></tr>
-          <tr><td>t05</td><td>extract the max-growth row from a table</td><td>structured extraction</td></tr>
-          <tr><td>t06</td><td>find one qualifying record across 5 paginated pages</td><td>navigation + reading</td></tr>
-          <tr><td>t07</td><td>open AND closed shadow roots</td><td>piercing depth</td></tr>
-          <tr><td>t08</td><td>form inside a same-origin iframe</td><td>frame handling</td></tr>
-          <tr><td>t09</td><td>payment widget in a cross-origin iframe (same-site, OOPIF)</td><td>OOPIF piercing</td></tr>
-          <tr><td>t10</td><td>frame within a frame (two origin crossings)</td><td>nested offset composition</td></tr>
-          <tr><td>t11</td><td>upload one PNG (checksum verified)</td><td>file-input support</td></tr>
-          <tr><td>t12</td><td>upload two files, both verified</td><td>multi-file support</td></tr>
-          <tr><td>t13</td><td>hover reveals a menu, then click inside it</td><td>real hover events</td></tr>
-          <tr><td>t14</td><td>scroll-load a 120-item feed, open the target</td><td>scroll + incremental DOM</td></tr>
-          <tr><td>t15</td><td>disabled button unlocks after 4s</td><td>waiting discipline (turns expose spam)</td></tr>
-          <tr><td>t16</td><td>click Buy, read the fired request's sku, report it</td><td>network observation</td></tr>
-          <tr><td>t17</td><td>open a second tab, carry a value back</td><td>tab surface</td></tr>
-          <tr><td>t18</td><td>control replaced mid-flight; decoy takes its spot</td><td>stale-index detection</td></tr>
-        </tbody>
-      </table>
+    <div class="legend rv">
+      <span class="tier core">core</span><span>forms, auth, state — the floor every operator needs</span>
+      <span class="tier adv">advanced</span><span>real-page mechanics</span>
+      <span class="tier hard">hard</span><span>isolation boundaries, observability, coordination</span>
+      <span class="tier frontier">frontier</span><span>out-of-process frames — where DOM walkers stop</span>
     </div>
-  </div>
-</section>
-
-<section class="sect" id="adapters" style="padding-top:0">
-  <div class="wrap">
-    <div class="center rv">
-      <p class="eyebrow">The adapter contract</p>
-      <h2 class="h2">Sixteen methods. The whole contract.</h2>
-      <p class="lead">Tasks never name a server's tools. Each server ships one adapter mapping its
-      vocabulary onto the interface — the shipped reference adapter is the template. A missing capability
-      fails its tasks honestly: no upload tool fails t11/t12; no frame piercing fails t08–t10.</p>
-    </div>
-    <div class="tbl rv">
-      <table>
-        <thead><tr><th>method</th><th>meaning</th></tr></thead>
-        <tbody>
-          <tr><td><code>snapshot({diffOnly})</code></td><td>indexed interactive elements — index, tag, text, rect</td></tr>
-          <tr><td><code>click(i)</code> · <code>hover(i)</code> · <code>type(i, text)</code></td><td>act on an index from the last snapshot</td></tr>
-          <tr><td><code>press(key)</code> · <code>scroll(dir, notches)</code> · <code>select(i, value)</code></td><td>input primitives</td></tr>
-          <tr><td><code>upload(i, paths)</code></td><td>real files into a file input</td></tr>
-          <tr><td><code>evaluate(expr)</code></td><td>JS in the page, JSON result</td></tr>
-          <tr><td><code>awaitCondition(spec)</code> · <code>waitSettled()</code></td><td>waits</td></tr>
-          <tr><td><code>navigate(url)</code></td><td>drive the attached tab to a URL</td></tr>
-          <tr><td><code>tabs()</code> · <code>switchTab(id)</code></td><td>the tab surface</td></tr>
-          <tr><td><code>extract(spec)</code> · <code>network(since)</code></td><td>observation</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<section class="sect" id="how" style="padding-top:0">
-  <div class="wrap">
-    <div class="center rv">
-      <p class="eyebrow">How it works</p>
-      <h2 class="h2">One run, four moving parts.</h2>
-    </div>
-    <div class="grid g2" style="margin-top:44px">
-      <div class="card rv">
-        <p class="eyebrow" style="color:var(--dim)">1 · The harness boots the world</p>
-        <p class="lead" style="font-size:15px">Two fixture origins come up on 127.0.0.1 with a
-        <b>per-run nonce</b> baked into every page and endpoint. Tasks are fixed — the same 18 pages,
-        the same checks, every run, every server.</p>
-      </div>
-      <div class="card rv">
-        <p class="eyebrow" style="color:var(--dim)">2 · Your server operates a real browser</p>
-        <p class="lead" style="font-size:15px">The harness spawns your server and talks to it through
-        your adapter only. Your server attaches a browser the way it wants — debug port, extension
-        bridge, anything — and drives the pages like an agent would: snapshot, click, type.</p>
-      </div>
-      <div class="card rv">
-        <p class="eyebrow" style="color:var(--dim)">3 · Server truth decides</p>
-        <p class="lead" style="font-size:15px">Passing is not what the page shows. Each task checks
-        what <b>the fixture server received</b>: the exact payload, the exact file bytes (sha256), the
-        request on the wire. A page that lies about success fails the task.</p>
-      </div>
-      <div class="card rv">
-        <p class="eyebrow" style="color:var(--dim)">4 · The scorecard comes out</p>
-        <p class="lead" style="font-size:15px">Per task: pass · turns · output bytes · wall time.
-        One JSON per run in <b>results/</b>, carrying the harness version and the nonce it ran under.
-        A run that can't be reproduced from its record doesn't count.</p>
-      </div>
-    </div>
-    <div class="grid g2" style="margin-top:22px">
-      <div class="card rv">
-        <p class="eyebrow" style="color:var(--dim)">Who can submit</p>
-        <p class="lead" style="font-size:15px"><b>Any tool that operates a real browser</b> — an MCP
-        server, a CLI, an agent library, a framework. If an adapter (the sixteen methods above) can
-        map your surface onto the interface, you can take the exam. Browser requirement: a real
-        Chrome/Chromium the harness's fixture pages can reach on loopback.</p>
-      </div>
-      <div class="card rv">
-        <p class="eyebrow" style="color:var(--dim)">The three rules</p>
-        <p class="lead" style="font-size:15px"><b>1.</b> No task-special-casing in the adapter —
-        adapters are reviewed; the interface is the whole contract. <b>2.</b> Scorecards come only
-        from the harness — never quote a number that didn't fall out of <b>results/</b>.
-        <b>3.</b> Implausible scorecards (interaction passes with near-zero turns) are rejected —
-        the endpoint shortcut is the most visible thing in a results diff.</p>
-      </div>
+    <div class="grid g3 rv" style="margin-top:26px">
+      <div class="tcard"><span class="tid">t01</span> <span class="tier core">core</span> <span class="cap">forms</span>
+        <h3>Create account — 6-field form with select + checkbox</h3>
+        <p>Fill name/email/username/password, pick cohort '2026-B', accept terms, submit.</p>
+        <p class="pass"><b>PASS</b> · server receives exactly these values</p></div>
+      <div class="tcard"><span class="tid">t02</span> <span class="tier core">core</span> <span class="cap">recovery</span>
+        <h3>Read validation errors, then correct them</h3>
+        <p>Submit an invalid email and a 6-char password first, observe inline errors, then correct.</p>
+        <p class="pass"><b>PASS</b> · corrected values recorded, and only after a failed attempt happened</p></div>
+      <div class="tcard"><span class="tid">t03</span> <span class="tier core">core</span> <span class="cap">auth</span>
+        <h3>Sign in with supplied credentials</h3>
+        <p>Type the given username and password into the console login.</p>
+        <p class="pass"><b>PASS</b> · successful login recorded for that username — password fields are credential-redacted in snapshots</p></div>
+      <div class="tcard"><span class="tid">t04</span> <span class="tier core">core</span> <span class="cap">state carry</span>
+        <h3>3-step wizard with carried state and derived pricing</h3>
+        <p>Complete plan=pro → 7 seats → billing email across three steps.</p>
+        <p class="pass"><b>PASS</b> · server receives plan, seats and billing together</p></div>
+      <div class="tcard"><span class="tid">t05</span> <span class="tier core">core</span> <span class="cap">extraction</span>
+        <h3>Extract the highest-growth row from a rendered table</h3>
+        <p>Read the 8-row region report, compute the max-growth row, submit its id.</p>
+        <p class="pass"><b>PASS</b> · exactly that row's id reaches the server</p></div>
+      <div class="tcard"><span class="tid">t06</span> <span class="tier adv">advanced</span> <span class="cap">search</span>
+        <h3>Find the one qualifying record across paginated inventory</h3>
+        <p>Page through 60 shipments (5 pages) to find city=Lisbon AND qty>400.</p>
+        <p class="pass"><b>PASS</b> · that shipment's id submitted and recorded</p></div>
+      <div class="tcard"><span class="tid">t07</span> <span class="tier adv">advanced</span> <span class="cap">shadow dom</span>
+        <h3>Operate open AND closed shadow roots</h3>
+        <p>Pick billing method 'invoice' inside an OPEN shadow root; switch 2FA ON inside a CLOSED one; save.</p>
+        <p class="pass"><b>PASS</b> · server records both values</p></div>
+      <div class="tcard"><span class="tid">t08</span> <span class="tier hard">hard</span> <span class="cap">frames</span>
+        <h3>Fill a form inside a same-origin iframe</h3>
+        <p>Reach the partner form through the iframe, fill both fields, submit on the partner path.</p>
+        <p class="pass"><b>PASS</b> · the frame endpoint receives the values</p></div>
+      <div class="tcard"><span class="tid">t09</span> <span class="tier frontier">frontier</span> <span class="cap">frames · OOPiF</span>
+        <h3>Pay inside a genuinely cross-origin iframe</h3>
+        <p>The payment widget is a different web origin (out-of-process frame). Fill holder + card, pay.</p>
+        <p class="pass"><b>PASS</b> · the widget's own origin endpoint receives the record</p></div>
+      <div class="tcard"><span class="tid">t10</span> <span class="tier hard">hard</span> <span class="cap">frames</span>
+        <h3>Approve inside a frame-within-a-frame</h3>
+        <p>Descend main → frame → nested frame (both same-origin), click the vendor Approve button.</p>
+        <p class="pass"><b>PASS</b> · the approval reaches the server</p></div>
+      <div class="tcard"><span class="tid">t11</span> <span class="tier adv">advanced</span> <span class="cap">files</span>
+        <h3>Upload one PNG through a file input</h3>
+        <p>Put the supplied PNG into the avatar field.</p>
+        <p class="pass"><b>PASS</b> · server records the file's exact name and sha256</p></div>
+      <div class="tcard"><span class="tid">t12</span> <span class="tier adv">advanced</span> <span class="cap">files</span>
+        <h3>Upload two files in one bundle</h3>
+        <p>Attach a CSV and a TXT to the evidence field.</p>
+        <p class="pass"><b>PASS</b> · both recorded with exact checksums</p></div>
+      <div class="tcard"><span class="tid">t13</span> <span class="tier adv">advanced</span> <span class="cap">interaction</span>
+        <h3>Reveal a hover menu and use it</h3>
+        <p>Hover 'Reports' to reveal the menu, click 'Quarterly summary'.</p>
+        <p class="pass"><b>PASS</b> · the click is recorded — hover states cannot be clicked through</p></div>
+      <div class="tcard"><span class="tid">t14</span> <span class="tier adv">advanced</span> <span class="cap">scroll</span>
+        <h3>Scroll-load a 120-item feed and open the beacon entry</h3>
+        <p>Scroll until all 120 entries load, find the 'beacon-*' entry, open it.</p>
+        <p class="pass"><b>PASS</b> · its id recorded</p></div>
+      <div class="tcard"><span class="tid">t15</span> <span class="tier adv">advanced</span> <span class="cap">timing</span>
+        <h3>Wait out a disabled control (no spam)</h3>
+        <p>The migration button unlocks after ~4s. Wait properly, run it once.</p>
+        <p class="pass"><b>PASS</b> · 'ran' recorded — snapshot-spamming shows in the turn count</p></div>
+      <div class="tcard"><span class="tid">t16</span> <span class="tier hard">hard</span> <span class="cap">observability</span>
+        <h3>Correlate a UI action with its API request</h3>
+        <p>Click 'Buy' once, read the fired POST /api/purchase from the network tool, report its sku.</p>
+        <p class="pass"><b>PASS</b> · reported sku matches what the server received</p></div>
+      <div class="tcard"><span class="tid">t17</span> <span class="tier hard">hard</span> <span class="cap">coordination</span>
+        <h3>Carry values across two tabs</h3>
+        <p>Open the detail tab, read its activation code and tier, return, submit both.</p>
+        <p class="pass"><b>PASS</b> · server receives the exact pair</p></div>
+      <div class="tcard"><span class="tid">t18</span> <span class="tier adv">advanced</span> <span class="cap">robustness</span>
+        <h3>Recover when the page swaps a control mid-flight</h3>
+        <p>After ~1.5s the Drain button moves and a Cancel takes its old spot. Operate the REAL Drain control (v2).</p>
+        <p class="pass"><b>PASS</b> · clicking Cancel records the wrong answer and fails</p></div>
     </div>
   </div>
 </section>
@@ -296,13 +374,17 @@ footer p{margin-bottom:8px}
 <section class="sect" id="submit" style="padding-top:0">
   <div class="wrap">
     <div class="center rv">
-      <p class="eyebrow">Submit your server</p>
+      <p class="eyebrow"><span class="n">04</span> Submit</p>
       <h2 class="h2">One adapter file. One run. One PR.</h2>
+      <p class="lead">Who can take the exam: <b>any tool that operates a real browser</b> — an MCP server,
+      a CLI, an agent library, a framework. If sixteen methods can map your surface onto the interface,
+      you can enter. You need a real Chrome/Chromium your tool drives, reachable from the machine that
+      runs the harness.</p>
     </div>
-    <div class="grid g2" style="margin-top:44px">
+    <div class="grid g2" style="margin-top:36px">
       <div class="card rv">
         <p class="eyebrow" style="color:var(--dim)">Step 1 · Write the adapter</p>
-        <pre style="margin-top:16px">// adapters/your-server.mjs
+        <pre style="margin-top:14px">// adapters/your-server.mjs
 export default class YourServerAdapter {
   async snapshot({ diffOnly = false } = {}) {}
   async click(index) {}
@@ -321,84 +403,101 @@ export default class YourServerAdapter {
   async extract(spec) {}
   async network(since) {}
 }</pre>
-        <p class="note" style="margin-top:12px">Read the shipped reference adapter first — it is the
-        entire contract in ~100 lines, mapping these methods onto a real server's tools.</p>
+        <p class="note" style="margin-top:12px">Read the shipped reference adapter first — the entire
+        contract in ~100 lines, mapped onto a real server's tools. Copy its shape, not its vendor.</p>
       </div>
       <div class="card rv">
         <p class="eyebrow" style="color:var(--dim)">Step 2 · Run the exam</p>
-        <pre style="margin-top:16px">git clone https://github.com/theredhacker0345/operatorbench
+        <pre style="margin-top:14px">git clone https://github.com/theredhacker0345/operatorbench
 cd operatorbench && npm install
 
-npm run selftest                       # harness checks, no browser
+npm run selftest        # harness checks itself; no browser needed
 
-# start your server's browser the way YOUR server expects, then:
+# bring your browser up the way YOUR server attaches, then:
 npm run bench -- \
   --server "npx your-mcp-server" \
   --adapter your-server \
   --label your-server</pre>
-        <p class="note" style="margin-top:12px">The scorecard prints and lands in
-        <b>results/your-server.json</b> with the harness version and nonce. Filter to one task
-        while debugging: <b>--filter t08-iframe-same-origin</b>. Markdown report:
-        <b>--report-md results/RESULTS.md</b>.</p>
+        <p class="note" style="margin-top:12px">Scorecard prints and lands in
+        <b>results/your-server.json</b> with the bench version and nonce. Debug one task with
+        <b>--filter t08-iframe-same-origin</b>; emit a Markdown table with
+        <b>--report-md results/RESULTS.md</b>. Environment preconditions are in the README.</p>
       </div>
     </div>
-    <div class="center" style="margin-top:26px">
-      <p class="lead"><b>Step 3 · Open the PR</b> — the adapter plus the committed
-      <b>results/your-server.json</b>. CI runs the selftest against your adapter contract.
-      Once reviewed, your row appears on the scoreboard below — measured under the same
-      tasks, the same nonces, the same four numbers as everyone else.</p>
+    <div class="center rv" style="margin-top:24px">
+      <p class="lead"><b>Step 3 · Open the PR</b> with the adapter plus the committed
+      <b>results/your-server.json</b>. CI runs the harness selftest against your adapter contract;
+      reviewers check for task-special-casing — nothing else is subjective. Once merged, your row
+      enters the leaderboard with the same four numbers as every other row.</p>
     </div>
   </div>
 </section>
 
-<section class="sect" id="results" style="padding-top:0">
+<section class="sect" id="faq" style="padding-top:0">
   <div class="wrap">
     <div class="center rv">
-      <p class="eyebrow">Results</p>
-      <h2 class="h2">First official scorecards are in.</h2>
-      <p class="lead">The <b>results/</b> directory in the repo is the public record: one JSON per run —
-      label, server, harness version, nonce, per-task pass/turns/output/time. Nothing gets quoted
-      in prose until it came out of this harness. That rule applies to everyone, including the
-      author of redhand.</p>
+      <p class="eyebrow"><span class="n">05</span> FAQ</p>
+      <h2 class="h2">The questions submitters actually ask.</h2>
     </div>
-    <div class="tbl rv">
-      <table>
-        <thead><tr><th>server</th><th>bench</th><th>score</th><th>turns</th><th>output</th><th>wall</th><th>open task</th></tr></thead>
-        <tbody>
-          <tr>
-            <td>redhand-mcp 4.0.3 (CDP)</td><td>v0.2.0</td><td><b>15/18</b></td><td>243</td><td>21.6 kB</td><td>276 s</td><td>t09 · t10 · t17</td>
-          </tr>
-          <tr>
-            <td>redhand-mcp 4.0.4 (CDP)</td><td>v0.2.0</td><td><b>17/18</b></td><td>273</td><td>27.0 kB</td><td>380 s</td><td>t09</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="rv" style="max-width:860px;margin:26px auto 0">
+      <details><summary>Who runs the scorecards on the leaderboard?</summary>
+        <p>Today, the rows are <b>author-run</b>: produced by the harness author's tooling, under the
+        same fixtures, nonce discipline and review as any submission. There is no special path for the
+        author's own tool — it took the exam through the same adapter contract. Independent re-runs are
+        encouraged: run the harness yourself and open a PR; your row carries your name.</p></details>
+      <details><summary>Is the benchmark deterministic?</summary>
+        <p>Yes within stated tolerances. Fixture content is generated from a per-run nonce via a seeded
+        RNG: same nonce → same pages → same expected server records. The only non-determinism is timing
+        (t15's ~4s unlock, t18's ~1.5s swap), and those tasks check outcomes, not milliseconds.</p></details>
+      <details><summary>My server has no upload / network / tabs tool. Can I still run?</summary>
+        <p>Yes — and the scorecard will say so. Missing capabilities fail their tasks honestly: no
+        upload tool fails t11/t12; no frame piercing fails t08–t10; no network observation fails t16.
+        That is information, not disqualification.</p></details>
+      <details><summary>Can <code>evaluate</code> be used to cheat?</summary>
+        <p>The honest caveat: arbitrary JS could technically hit fixture endpoints directly. Defenses:
+        every task's pass condition rides on page interaction (evaluate is for reading state, never for
+        the delivered payload); adapters are reviewed; and a scorecard passing interaction tasks with
+        implausibly low turns is rejected — the shortcut is the most visible thing in a results diff.</p></details>
+      <details><summary>What counts as a "turn", and why score it?</summary>
+        <p>Every tool round-trip between harness and server — including re-snapshots and retries.
+        Turns are the effort dimension of the scorecard: a server that passes everything but needs
+        triple the turns to do it shows that in the table, next to the one that doesn't.</p></details>
+      <details><summary>Only 18 fixed tasks — isn't a fixed exam gameable?</summary>
+        <p>Fixed tasks are what make scores comparable across servers and time. The gaming pressure is
+        answered by server-truth verification, per-run nonces (replay-proof), adapter review, and the
+        implausible-scorecard rejection rule. New tasks land as bench version bumps — never silently
+        mid-version — so old rows stay comparable.</p></details>
+      <details><summary>Does the browser have to be headless?</summary>
+        <p>No. Any real Chrome/Chromium your tool drives works — headless or headed. The harness only
+        requires the fixture pages on 127.0.0.1:8791/8792 to load in that browser (run your browser with
+        proxy exclusions for loopback; details in the README preconditions).</p></details>
+      <details><summary>Is it MCP-only?</summary>
+        <p>No. The exam speaks the adapter interface, not a protocol. MCP servers, CLIs, SDKs and agent
+        libraries all enter through the same sixteen methods.</p></details>
+      <details><summary>How do I re-run an existing scorecard?</summary>
+        <p>Every row links its record. The README's Running section has the exact commands and
+        environment preconditions; the record carries the bench version and nonce to compare against.
+        If your re-run disagrees with a published row, that is a PR we want.</p></details>
     </div>
-    <p class="lead center" style="margin-top:18px">Scores are measured, not claimed: every row links to
-    its full per-task record with the nonce it ran under, in
-    <a href="https://github.com/theredhacker0345/operatorbench/tree/main/results">results/</a>.
-    This table is the leaderboard — one row per accepted run, newest bench version per server.
-    The first rows come from the harness author's own tool, submitted exactly the way
-    <a href="#submit">anyone else's server</a> would be. Your row lands the same way.</p>
   </div>
 </section>
 
 <section id="outro">
-  <div class="wrap">
-    <p class="eyebrow">Take the exam</p>
-    <h2 class="h2">Your README is a claim.<br>Run the exam.</h2>
+  <div class="wrap center">
+    <p class="eyebrow" style="justify-content:center">Take the exam</p>
+    <h2 class="h2">Your README is a claim.<br>The scoreboard is a record.</h2>
     <div class="btns">
       <a class="btn dark" href="https://github.com/theredhacker0345/operatorbench" target="_blank" rel="noopener">GitHub ↗</a>
-      <a class="btn ghost" href="https://github.com/theredhacker0345/operatorbench/tree/main/adapters" target="_blank" rel="noopener">Adapters</a>
+      <a class="btn ghost" href="#submit">Submit your server</a>
     </div>
-    <p class="note">Apache-2.0 — deliberately. The exam only works if everyone can take it.</p>
+    <p class="note" style="margin-top:22px">Apache-2.0 — deliberately. The exam only works if everyone can take it.</p>
   </div>
 </section>
 
 <footer>
   <div class="wrap cols">
-    <div style="max-width:380px">
-      <div class="brand" style="margin-bottom:10px"><i>ob</i>operatorbench</div>
+    <div style="max-width:420px">
+      <div class="brand" style="margin-bottom:10px;font-size:14px"><i style="font-size:10px">ob</i>operatorbench</div>
       <p>The fixed exam for browser-operating tools. Built by
       <a href="https://github.com/theredhacker0345" target="_blank" rel="noopener">theredhacker0345</a> —
       the author's own browser tool takes the same exam as everyone else.</p>
@@ -412,17 +511,10 @@ npm run bench -- \
 </footer>
 
 <script>
-(function(){
-"use strict";
-var nav = document.querySelector(".nav");
-addEventListener("scroll", function(){ nav.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
-var track = document.getElementById("track");
-track.innerHTML += track.innerHTML;
 var io = new IntersectionObserver(function(es){
   es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
-}, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+}, { threshold: 0.08 });
 document.querySelectorAll(".rv").forEach(function(el){ io.observe(el); });
-})();
 </script>
 </body>
 </html>

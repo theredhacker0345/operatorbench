@@ -32,7 +32,7 @@ export class McpDriver {
    *   ["node", "packages/mcp/dist/bin.js"]
    * @param adapter tool-name mapping (defaults to the redhand vocabulary)
    */
-  constructor(command, { label = "server", callTimeoutMs = 60_000 } = {}) {
+  constructor(command, { label = "server", callTimeoutMs = 150_000 } = {}) {
     this.command = command;
     this.label = label;
     this.callTimeoutMs = callTimeoutMs;

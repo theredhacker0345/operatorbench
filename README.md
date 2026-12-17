@@ -70,8 +70,9 @@ competitor. An LLM-in-the-loop leaderboard is on the roadmap.
 
 ### What a scorecard looks like
 
-*Format illustration — not results. Real numbers only ever land in
-[`results/`](results/) with the harness version and nonce attached.*
+> **⚠ Format illustration — NOT results.** No numbers in this README are
+> measurements. Real scorecards live only in [`results/`](results/), tagged
+> with the harness version and run nonce.
 
 ```
 == OPERATORBENCH: some-server ==
@@ -90,15 +91,16 @@ tasks 14/18 · turns 96 · output 71.3kB · wall 84.2s
 2. **Per-run nonces.** Every form value, table row, and upload derives from a
    fresh nonce. Nothing can be memorized, pre-baked, or replayed.
 3. **Two real origins.** Pages are served from `127.0.0.1:8791` and `:8792`.
-   Different ports are different web origins, so the cross-origin frame
-   tasks exercise a genuine browser boundary — no simulation, no external
-   sites, no flake.
+   Different ports are different web origins (cross-origin, same-site), so
+   the frame tasks exercise the real browser boundary OOPIF handles — no
+   simulation, no external sites, no flake.
 4. **Decoys.** One task moves the real control mid-flight and parks a Cancel
    button in its old spot. Coordinate-guessers record the wrong answer and
    fail; tools that validate liveness pass.
 5. **Turn + byte accounting in the driver.** Every round-trip and every
-   returned byte counts, including re-snapshots. There is no quiet path to
-   a good score.
+   returned byte counts — including re-snapshots and **retries**: a failed
+   action may be retried, but each attempt is a turn on the scorecard.
+   There is no quiet path to a good score.
 
 ## The tasks
 
@@ -112,7 +114,7 @@ tasks 14/18 · turns 96 · output 71.3kB · wall 84.2s
 | t06 | find one qualifying record across 5 paginated pages | navigation + reading |
 | t07 | open AND closed shadow roots | piercing depth |
 | t08 | form inside a same-origin iframe | frame handling |
-| t09 | payment widget in a genuinely cross-origin iframe | OOPIF piercing |
+| t09 | payment widget in a cross-origin iframe (same-site, OOPIF) | OOPIF piercing |
 | t10 | frame within a frame (two origin crossings) | nested offset composition |
 | t11 | upload one PNG (checksum verified) | file-input support |
 | t12 | upload two files, both verified | multi-file support |
@@ -146,6 +148,15 @@ A missing capability fails its tasks honestly — no upload tool means t11/t12
 fail; no frame piercing means t08–t10 fail. **That is the point:** the exam
 scores what your server can actually do, not what its README promises.
 
+**On `evaluate` — the honest caveat:** arbitrary JS execution can technically
+reach the fixture endpoints without operating the page. Two defenses: (a)
+every task is *written* so the pass condition rides on page interaction —
+evaluate is used only for reading state, never for the delivered payload;
+(b) adapters are reviewed, and a scorecard that "passes" interaction tasks
+with implausibly low turns is rejected — the endpoint shortcut is the most
+visible thing in a results diff. Gaming the exam only renumbers your own
+scorecard.
+
 ### For tool authors — five steps
 
 1. Read [`adapters/redhand.mjs`](adapters/redhand.mjs) — it is the whole
@@ -160,8 +171,17 @@ scores what your server can actually do, not what its README promises.
 
 ## Running
 
-Node ≥ 22. The server under test needs a browser attached the way IT
-expects (for redhand: the bridge extension, or a debug port).
+Node ≥ 22.
+
+**Preconditions — what the harness does and doesn't do:**
+
+- The harness **starts and stops the server process** (it spawns the
+  `--server` command) and boots the two fixture origins on ports 8791/8792.
+- You bring the **browser attached the way your server expects** — before
+  the run: for redhand, load the bridge extension once and have the
+  browser running (no debug port needed), or run with
+  `REDHAND_MODE=cdp` and a browser on `--remote-debugging-port=9222`.
+- Ports must be free: 8791, 8792 (fixtures) plus whatever your server uses.
 
 ```bash
 npm install
@@ -179,9 +199,24 @@ Commit yours with the harness version that produced it (see
 
 The [`results/`](results/) directory is the public record: one JSON per
 run — label, server command, harness version, nonce, per-task
-pass/turns/output/time. First official runs land with v0.2.0. **No results
-in this README until they come from this harness** — that is the house
-rule, for everyone, including us.
+pass/turns/output/time.
+
+- **v0.1.0** shipped the harness itself; no official runs were recorded
+  against it.
+- **v0.2.0** is the first version official runs are recorded against.
+
+Every results JSON validates against one shape — PR review and CI can check
+it mechanically:
+
+```json
+{ "label": "redhand", "server": "npx redhand-mcp", "benchVersion": "v0.2.0",
+  "nonce": "…", "at": "ISO-8601",
+  "results": [ { "id": "t01", "title": "…", "pass": true, "note": "",
+                 "turns": 4, "bytes": 9100, "elapsedMs": 12400 } ] }
+```
+
+**No results in this README until they come from this harness** — that is
+the house rule, for everyone, including us.
 
 ## Versioning & releases
 
@@ -213,7 +248,9 @@ this repo.
 Determinism. A scripted operator measures the tool suite's ceiling at zero
 token cost, identically for every competitor. Model-in-the-loop scores
 conflate the model with the tool. An agent-level leaderboard is on the
-roadmap, clearly separated.
+roadmap — and when it exists it is a **separate track that is never merged
+with scripted scores**: a model's skill is not the tool's capability, and
+mixing the two is exactly the apples-to-oranges trap.
 
 **Why only local fixture sites?**
 Determinism and legality. External sites change daily and turn benchmarks

@@ -6,8 +6,8 @@
     "REDHAND_CDP_PORT": "9333"
   },
   "benchVersion": "v0.2.0",
-  "nonce": "e75e2f67",
-  "at": "2026-12-17T17:36:53.380Z",
+  "nonce": "3dcedc4b",
+  "at": "2026-12-17T18:39:23.015Z",
   "results": [
     {
       "id": "t01-register-basic",
@@ -17,7 +17,7 @@
       "note": "",
       "turns": 18,
       "bytes": 3961,
-      "elapsedMs": 14315
+      "elapsedMs": 15908
     },
     {
       "id": "t02-register-validation",
@@ -27,7 +27,7 @@
       "note": "",
       "turns": 28,
       "bytes": 2721,
-      "elapsedMs": 14848
+      "elapsedMs": 21913
     },
     {
       "id": "t03-login-session",
@@ -37,7 +37,7 @@
       "note": "",
       "turns": 12,
       "bytes": 1022,
-      "elapsedMs": 19063
+      "elapsedMs": 21341
     },
     {
       "id": "t04-wizard-3step",
@@ -47,7 +47,7 @@
       "note": "",
       "turns": 19,
       "bytes": 1820,
-      "elapsedMs": 15984
+      "elapsedMs": 30253
     },
     {
       "id": "t05-table-extract",
@@ -57,7 +57,7 @@
       "note": "",
       "turns": 11,
       "bytes": 823,
-      "elapsedMs": 15874
+      "elapsedMs": 19174
     },
     {
       "id": "t06-pagination-find",
@@ -67,7 +67,7 @@
       "note": "",
       "turns": 13,
       "bytes": 1485,
-      "elapsedMs": 16032
+      "elapsedMs": 22287
     },
     {
       "id": "t07-shadow-controls",
@@ -77,7 +77,7 @@
       "note": "",
       "turns": 13,
       "bytes": 1375,
-      "elapsedMs": 13793
+      "elapsedMs": 19063
     },
     {
       "id": "t08-iframe-same-origin",
@@ -87,7 +87,7 @@
       "note": "",
       "turns": 13,
       "bytes": 1176,
-      "elapsedMs": 15038
+      "elapsedMs": 16836
     },
     {
       "id": "t09-iframe-cross-origin",
@@ -97,17 +97,17 @@
       "note": "harness/task error: frame form fields not visible (saw 0 inputs)",
       "turns": 7,
       "bytes": 102,
-      "elapsedMs": 13089
+      "elapsedMs": 14874
     },
     {
       "id": "t10-nested-frames",
       "title": "Approve inside a frame-within-a-frame",
       "goal": "Descend main → frame → nested frame (both same-origin), click the vendor Approve button; the server must record it.",
-      "pass": false,
-      "note": "approval never reached the server",
+      "pass": true,
+      "note": "",
       "turns": 10,
-      "bytes": 349,
-      "elapsedMs": 14948
+      "bytes": 423,
+      "elapsedMs": 20229
     },
     {
       "id": "t11-upload-single",
@@ -117,7 +117,7 @@
       "note": "",
       "turns": 12,
       "bytes": 1015,
-      "elapsedMs": 16633
+      "elapsedMs": 26249
     },
     {
       "id": "t12-upload-multi",
@@ -127,7 +127,7 @@
       "note": "",
       "turns": 12,
       "bytes": 1150,
-      "elapsedMs": 19678
+      "elapsedMs": 20931
     },
     {
       "id": "t13-hover-menu",
@@ -137,7 +137,7 @@
       "note": "",
       "turns": 11,
       "bytes": 609,
-      "elapsedMs": 12807
+      "elapsedMs": 18178
     },
     {
       "id": "t14-lazy-scroll",
@@ -146,8 +146,8 @@
       "pass": true,
       "note": "",
       "turns": 33,
-      "bytes": 3578,
-      "elapsedMs": 22345
+      "bytes": 3538,
+      "elapsedMs": 28542
     },
     {
       "id": "t15-slow-control",
@@ -157,7 +157,7 @@
       "note": "",
       "turns": 10,
       "bytes": 343,
-      "elapsedMs": 11859
+      "elapsedMs": 16127
     },
     {
       "id": "t16-network-trace",
@@ -166,18 +166,18 @@
       "pass": true,
       "note": "",
       "turns": 16,
-      "bytes": 1576,
-      "elapsedMs": 14554
+      "bytes": 1588,
+      "elapsedMs": 25150
     },
     {
       "id": "t17-tab-handoff",
       "title": "Carry values across two tabs",
       "goal": "Open the detail tab, read its activation code and tier, return, submit both; the server must receive the exact pair.",
-      "pass": false,
-      "note": "harness/task error: browser_scroll returned an error: ERROR: CDP Input.dispatchMouseEvent timed out after 8000ms",
-      "turns": 17,
-      "bytes": 1676,
-      "elapsedMs": 30798
+      "pass": true,
+      "note": "",
+      "turns": 24,
+      "bytes": 2988,
+      "elapsedMs": 28431
     },
     {
       "id": "t18-stale-recovery",
@@ -187,7 +187,7 @@
       "note": "",
       "turns": 11,
       "bytes": 882,
-      "elapsedMs": 30944
+      "elapsedMs": 14229
     }
   ]
 }

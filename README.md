@@ -182,6 +182,17 @@ Node ≥ 22.
   browser running (no debug port needed), or run with
   `REDHAND_MODE=cdp` and a browser on `--remote-debugging-port=9222`.
 - Ports must be free: 8791, 8792 (fixtures) plus whatever your server uses.
+- **The bench browser must reach loopback directly.** A system proxy can
+  intercept `127.0.0.1:8791/8792` and turn every fixture page into an
+  error page (the snapshot then reports zero elements and tasks fail with
+  confusing symptoms). Launch the bench browser with
+  `--no-proxy-server` (or exclude loopback from proxying).
+- **Run hygiene is the harness's job.** Before each run it closes all but
+  one page target over the DevTools HTTP endpoint, so multi-tab tasks
+  never meet stale lookalike tabs from earlier runs.
+- **Fixture pages verify server truth only after their scripts run.** The
+  selftest checks every page for the `post(...)` helper for exactly this
+  reason: a page that renders but cannot post silently fails its task.
 
 ```bash
 npm install

@@ -1,0 +1,14 @@
+cff-version: 1.2.1
+message: "If you use OperatorBench in your evaluation, please cite the repository."
+title: "OperatorBench: a fixed, deterministic exam for browser-operating tools"
+authors:
+  - alias: theredhacker0345
+url: "https://github.com/theredhacker0345/operatorbench"
+repository-code: "https://github.com/theredhacker0345/operatorbench"
+keywords:
+  - benchmark
+  - browser-automation
+  - mcp
+  - agent-evaluation
+  - web-agents
+license: Apache-2.0

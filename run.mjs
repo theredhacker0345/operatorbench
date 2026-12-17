@@ -2,40 +2,77 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { startFixtureServer } from "./server.mjs";
-import { expectedData, makePngBytes, tasks, waitUntil, writeTmpFile } from "./tasks.mjs";
+import { expectedData, makePngBytes, sleep, tasks, waitUntil, writeTmpFile } from "./tasks.mjs";
 import { McpDriver } from "./driver.mjs";
 import { parseSnapshotLines } from "./adapters/parse.mjs";
 
 /**
  * OperatorBench runner.
  *
- *   node bench/run.mjs --server "node packages/mcp/dist/bin.js" [--label redhand]
+ *   node run.mjs --server "<command>" --adapter <name> --label <name> [flags]
  *
- * Boots the fixture origins, connects to the MCP server under test over
- * stdio, runs every task in a fresh page state, verifies each against
- * server truth, and prints a scorecard. Results are written to
- * bench/results/<label>.json.
+ * Boots the fixture origins, connects to the server under test over stdio,
+ * runs every task in a fresh page state, verifies each against server
+ * truth, and prints a scorecard. Results are written to
+ * results/<label>.json plus an immutable copy under results/archive/.
  *
- *   node bench/run.mjs --selftest
+ *   node run.mjs --selftest
  * verifies the harness itself without any browser: fixture pages render,
  * the state endpoints record and reset, the snapshot parser handles the
  * rendered format, and every task is registered with a goal.
+ *
+ * Flags:
+ *   --server "<cmd>"        command to spawn (or a JSON argv array)
+ *   --adapter <name>        adapters/<name>.mjs (default: redhand, the reference)
+ *   --label <name>          scorecard label ([a-z0-9-])
+ *   --runner <name>         who produced this record: "author" | "ci" (default author)
+ *   --server-version <v>    version string of the server under test (recommended)
+ *   --nonce <hex>           replay a published run's fixture generation
+ *   --bench-version <v>     override the derived bench version
+ *   --filter <task-id>      run a single task
+ *   --env.KEY=VAL           env vars for the server process (repeatable)
+ *   --report-md <file>      also write a Markdown per-task table
+ *   --json                  machine-readable scorecard to stdout, exit 0 always
+ *   --selftest              harness self-check, no browser
  */
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SELFTEST = process.argv.includes("--selftest");
 const JSON_OUT = process.argv.includes("--json");
+const PKG = JSON.parse(fs.readFileSync(path.join(here, "package.json"), "utf8"));
+const BENCH_VERSION = `v${PKG.version}`;
+
+function usage() {
+  console.log(`usage: node run.mjs --server "<command>" --adapter <name> --label <name> [flags]
+
+  --server "<cmd>"       server under test, spawned over stdio (or a JSON argv array)
+  --adapter <name>       adapters/<name>.mjs; "redhand" is the reference adapter
+  --label <name>         scorecard label: [a-z0-9-] (e.g. my-server)
+  --runner <name>        record provenance: author | ci
+  --server-version <v>   version of the server under test
+  --nonce <hex>          replay a published run's fixture generation
+  --filter <task-id>     run one task (e.g. t08-iframe-same-origin)
+  --env.KEY=VAL          env for the server process (repeatable)
+  --report-md <file>     also write a Markdown per-task table
+  --json                 scorecard JSON to stdout, always exit 0
+  --selftest             harness self-check (no browser)`);
+}
 
 function argOf(flag) {
   const i = process.argv.indexOf(flag);
   return i >= 0 && i + 1 < process.argv.length ? process.argv[i + 1] : undefined;
 }
 
-function defaultServerCommand() {
-  const bin = process.env["REDHAND_BIN"] ?? "redhand-mcp";
-  return ["npx", bin];
+/** Best-effort short commit of the harness itself — provenance for the record. */
+function gitShortSha() {
+  try {
+    return execSync("git rev-parse --short HEAD", { cwd: here }).toString().trim();
+  } catch {
+    return null;
+  }
 }
 
 async function main() {
@@ -44,15 +81,54 @@ async function main() {
     process.exit(ok ? 0 : 1);
   }
 
-  const serverCmd = argOf("--server")?.split(" ") ?? defaultServerCommand();
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    usage();
+    process.exit(0);
+  }
+
+  const serverRaw = argOf("--server");
+  if (!serverRaw) {
+    usage();
+    console.error("\nerror: --server is required (the command to spawn for the server under test)");
+    process.exit(2);
+  }
+  let serverCmd;
+  try {
+    serverCmd = serverRaw.trimStart().startsWith("[") ? JSON.parse(serverRaw) : serverRaw.split(" ").filter(Boolean);
+  } catch {
+    console.error("error: --server JSON argv must be a valid JSON array of strings");
+    process.exit(2);
+  }
+  if (!Array.isArray(serverCmd) || serverCmd.some((p) => typeof p !== "string") || serverCmd.length === 0) {
+    console.error("error: --server must be a command string or a JSON array of strings");
+    process.exit(2);
+  }
   const label = argOf("--label") ?? path.basename(serverCmd.at(-1) ?? "server", ".js");
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(label)) {
+    console.error(`error: --label "${label}" must match [a-z0-9-] (it names the results file)`);
+    process.exit(2);
+  }
   const filter = argOf("--filter");
   const adapterName = argOf("--adapter") ?? "redhand";
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(adapterName)) {
+    console.error(`error: --adapter "${adapterName}" must match [a-z0-9-]`);
+    process.exit(2);
+  }
   const adapterMod = await import(`./adapters/${adapterName}.mjs`);
-  const AdapterClass = adapterMod.default ?? adapterMod.RedhandAdapter;
+  const AdapterClass = adapterMod.default;
   if (typeof AdapterClass !== "function") {
     throw new Error(`adapter "${adapterName}" must default-export an adapter class`);
   }
+  const adapterMeta = adapterMod.metadata ?? null;
+  if (adapterMeta !== null && typeof adapterMeta !== "object") {
+    throw new Error(`adapter "${adapterName}": metadata must be an object ({ name, author, url, version })`);
+  }
+  const runner = argOf("--runner") ?? "author";
+  if (!["author", "ci"].includes(runner)) {
+    console.error(`error: --runner "${runner}" must be "author" or "ci"`);
+    process.exit(2);
+  }
+  const serverVersion = argOf("--server-version") ?? null;
   const env = {};
   for (const raw of process.argv.filter((a) => a.startsWith("--env."))) {
     const pair = raw.slice("--env.".length);
@@ -60,7 +136,13 @@ async function main() {
     if (eq > 0) env[pair.slice(0, eq)] = pair.slice(eq + 1);
   }
 
-  const nonce = crypto.randomBytes(4).toString("hex");
+  const nonceArg = argOf("--nonce");
+  if (nonceArg !== undefined && !/^[0-9a-f]{6,16}$/.test(nonceArg)) {
+    console.error(`error: --nonce "${nonceArg}" must be 6-16 hex chars`);
+    process.exit(2);
+  }
+  const nonce = nonceArg ?? crypto.randomBytes(4).toString("hex");
+  const benchVersion = argOf("--bench-version") ?? BENCH_VERSION;
   const fixture = await startFixtureServer({ nonce, port: 8791, framePort: 8792 });
   const driver = new McpDriver(serverCmd, { label, env });
 
@@ -69,11 +151,14 @@ async function main() {
      page target via the DevTools HTTP endpoint before the run starts. */
   if (env.REDHAND_CDP_PORT) {
     try {
-      const list = await fetch(`http://127.0.0.1:${env.REDHAND_CDP_PORT}/json/list`).then((r) => r.json());
-      const pageTargets = list.filter((t) => t.type === "page");
-      for (const t of pageTargets.slice(1)) {
-        await fetch(`http://127.0.0.1:${env.REDHAND_CDP_PORT}/json/close/${t.id}`).catch(() => undefined);
+      const base = `http://127.0.0.1:${env.REDHAND_CDP_PORT}`;
+      const pages = async () => (await fetch(`${base}/json/list`).then((r) => r.json())).filter((t) => t.type === "page");
+      for (const t of (await pages()).slice(1)) {
+        await fetch(`${base}/json/close/${t.id}`).catch(() => undefined);
       }
+      /* wait until the closes settled: attaching to a target that is mid-close
+         is the kind of race that flakes the first task of a run */
+      for (let i = 0; i < 20 && (await pages()).length !== 1; i++) await sleep(150);
       await sleep(400);
     } catch {
       /* no CDP browser reachable — bridge mode or browser not up yet */
@@ -118,10 +203,29 @@ async function main() {
 
   printScorecard(label, results);
   const outDir = path.join(here, "results");
-  fs.mkdirSync(outDir, { recursive: true });
+  fs.mkdirSync(path.join(outDir, "archive"), { recursive: true });
+  const summary = {
+    label,
+    server: serverCmd.join(" "),
+    serverVersion,
+    adapter: adapterName,
+    author: adapterMeta?.author ?? null,
+    adapterUrl: adapterMeta?.url ?? null,
+    runner,
+    harnessCommit: gitShortSha(),
+    env,
+    benchVersion,
+    nonce,
+    at: new Date().toISOString(),
+    results,
+  };
   const file = path.join(outDir, `${label}.json`);
-  fs.writeFileSync(file, JSON.stringify({ label, server: serverCmd.join(" "), env, benchVersion: argOf("--bench-version") ?? "v0.1.0", nonce, at: new Date().toISOString(), results }, null, 2));
+  fs.writeFileSync(file, JSON.stringify(summary, null, 2));
+  const day = new Date().toISOString().slice(0, 10);
+  const archive = path.join(outDir, "archive", `${label}-${benchVersion}-${day}-${nonce}.json`);
+  fs.writeFileSync(archive, JSON.stringify(summary, null, 2));
   console.log(`\nresults written to ${path.relative(process.cwd(), file)}`);
+  console.log(`archived as ${path.relative(process.cwd(), archive)}`);
   const reportTo = argOf("--report-md");
   if (reportTo) {
     fs.writeFileSync(reportTo, markdownReport(label, results));

@@ -4,8 +4,16 @@
  *
  * Adapter authors: copy this file's shape. The tasks only ever call the
  * methods below, so this is the entire contract a competitor implements.
+ * The metadata export names the tool's author and home — it lands in the
+ * scorecard record and the leaderboard's Author column.
  */
 import { parseSnapshotLines } from "./parse.mjs";
+
+export const metadata = {
+  name: "redhand-mcp",
+  author: "theredhacker0345",
+  url: "https://github.com/theredhacker0345/redhand",
+};
 
 
 export default class RedhandAdapter {

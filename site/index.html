@@ -130,7 +130,7 @@ footer a{color:var(--dim)}
 <header id="hero">
   <div class="blob b1"></div><div class="blob b2"></div>
   <div class="wrap">
-    <p class="eyebrow">bench v0.2 · 18 tasks · deterministic</p>
+    <p class="eyebrow">bench v0.3.0 · 18 tasks · deterministic</p>
     <h1>Browser tools claim.<br><span class="r">The exam decides.</span></h1>
     <p class="sub">OperatorBench is a fixed, deterministic exam for tools that operate a real browser —
     MCP servers, CLIs, agent libraries. Eighteen tasks. Pass conditions verified against
@@ -149,16 +149,16 @@ footer a{color:var(--dim)}
     </div>
     <div class="mock">
       <div class="bar"><i></i><i></i><i></i></div>
-      <div class="term"><span class="c-dim">$</span> operatorbench --server "npx your-mcp-server" --label your-server
+      <div class="term"><span class="c-dim">$</span> npm run bench -- --server "npx redhand-mcp" --adapter redhand --label redhand-cdp
 
 <span class="c-ok">✓</span> t01-register-basic        <span class="c-dim">18 turns · 4.0kB · 14.5s</span>
 <span class="c-ok">✓</span> t07-shadow-controls       <span class="c-dim">21 turns · 2.7kB · 16.1s</span>
 <span class="c-red">✗</span> t09-iframe-cross-origin   <span class="c-dim">frame form fields not visible (saw 0 inputs)</span>
 <span class="c-dim">…</span>
 
-<span class="c-dim">== OPERATORBENCH: your-server ==</span>
+<span class="c-dim">== OPERATORBENCH: redhand-cdp ==</span>  <span class="c-dim">the harness author's own run, 2026-12-17</span>
 <span class="c-dim">tasks 17/18 · turns 273 · output 27.0kB · wall 380s</span>
-<span class="c-dim">results written to results/your-server.json</span></div>
+<span class="c-dim">results written to results/redhand-cdp.json</span></div>
     </div>
   </div>
 </header>
@@ -171,16 +171,21 @@ footer a{color:var(--dim)}
       <p class="lead">One row per server version, on the current bench version. Each row links its full
       per-task record — the JSON the harness wrote, with the nonce it ran under. Re-run it yourself;
       the record is the receipt.</p>
+      <p class="lead" style="margin-top:10px"><b>What these rows measure:</b> the server under test driven by a
+      <b>fixed scripted policy</b> through its adapter — no model in the loop. That is deliberate: it scores the
+      tool's capability ceiling, cleanly separated from whatever model sits behind an agent. An
+      agent-in-the-loop track is planned as a separate scoreboard and will never be merged with these numbers.</p>
     </div>
     <div class="tbl rv">
       <table>
         <thead><tr>
-          <th>Server</th><th>Score</th><th class="num">Turns</th><th class="num">Output</th><th class="num">Wall</th>
+          <th>Server</th><th>Author</th><th>Score</th><th class="num">Turns</th><th class="num">Output</th><th class="num">Wall</th>
           <th>Open tasks</th><th>Bench</th><th>Date</th><th>Run by</th><th>Record</th>
         </tr></thead>
         <tbody>
           <tr>
             <td>redhand-mcp <span class="badge">4.0.4</span> <span class="badge">CDP</span></td>
+            <td><a href="https://github.com/theredhacker0345" target="_blank" rel="noopener">theredhacker0345</a></td>
             <td class="score">17/18</td>
             <td class="num">273</td>
             <td class="num">27.0&nbsp;kB</td>
@@ -193,6 +198,7 @@ footer a{color:var(--dim)}
           </tr>
           <tr>
             <td>redhand-mcp <span class="badge">4.0.3</span> <span class="badge">CDP</span></td>
+            <td><a href="https://github.com/theredhacker0345" target="_blank" rel="noopener">theredhacker0345</a></td>
             <td class="score">15/18</td>
             <td class="num">243</td>
             <td class="num">21.6&nbsp;kB</td>
@@ -204,16 +210,18 @@ footer a{color:var(--dim)}
             <td><a class="rec" href="https://github.com/theredhacker0345/operatorbench/blob/591af08/results/redhand-cdp.json" target="_blank" rel="noopener">redhand-cdp.json ↗</a></td>
           </tr>
           <tr>
-            <td colspan="10" style="color:var(--faint);font-style:italic">Your server takes this row. See <a href="#submit" style="color:var(--dim)">Submit</a>.</td>
+            <td colspan="11" style="color:var(--faint);font-style:italic">Your server takes this row — your name in Author, the score CI produced. See <a href="#submit" style="color:var(--dim)">Submit</a>.</td>
           </tr>
         </tbody>
       </table>
     </div>
     <p class="note rv" style="margin-top:16px">"author-run" means the run was performed by the harness author's own
     tooling under the same harness, fixtures and nonce discipline as any submission — no special path exists.
-    Independent re-runs are welcome and land as the same row with your name. Score is pass count over 18;
-    turns and bytes are what your tool spent getting there. A lower score with far fewer turns is a
-    legitimate trade-off the table keeps visible.</p>
+    Submissions do not produce records on their own machines: <b>a GitHub Action runs the bench in CI</b>, on the
+    base repo's harness, with only the submitting PR's adapter overlaid — the scorecard that lands in results/ is
+    the one CI produced. "ci-run" rows carry that provenance. Independent re-runs are welcome and land as the same
+    row with your name. Rank rule, by design: pass count first; turns, then output, then wall break ties. There is
+    no composite score and we intend to keep it that way.</p>
   </div>
 </section>
 
@@ -251,7 +259,7 @@ footer a{color:var(--dim)}
       </div>
       <div class="card rv">
         <p class="eyebrow" style="color:var(--dim)">Versioning</p>
-        <p class="lead" style="font-size:14px">The harness is semantically versioned (<b>v0.2.0</b>).
+        <p class="lead" style="font-size:14px">The harness is semantically versioned (<b>v0.3.0</b>).
         Tasks, fixtures or scoring change → bench version bumps; old rows stay pinned to the bench
         version they ran on. A scorecard without its bench version and nonce is not a scorecard.</p>
       </div>
@@ -407,7 +415,7 @@ export default class YourServerAdapter {
         contract in ~100 lines, mapped onto a real server's tools. Copy its shape, not its vendor.</p>
       </div>
       <div class="card rv">
-        <p class="eyebrow" style="color:var(--dim)">Step 2 · Run the exam</p>
+        <p class="eyebrow" style="color:var(--dim)">Step 2 · Run the exam locally (to debug)</p>
         <pre style="margin-top:14px">git clone https://github.com/theredhacker0345/operatorbench
 cd operatorbench && npm install
 
@@ -418,17 +426,19 @@ npm run bench -- \
   --server "npx your-mcp-server" \
   --adapter your-server \
   --label your-server</pre>
-        <p class="note" style="margin-top:12px">Scorecard prints and lands in
-        <b>results/your-server.json</b> with the bench version and nonce. Debug one task with
-        <b>--filter t08-iframe-same-origin</b>; emit a Markdown table with
-        <b>--report-md results/RESULTS.md</b>. Environment preconditions are in the README.</p>
+        <p class="note" style="margin-top:12px">Local runs are for <b>your</b> debugging: filter one task
+        with <b>--filter t08-iframe-same-origin</b>, emit a Markdown table with
+        <b>--report-md</b>. Environment preconditions are in the README. Your local scorecard is
+        never the record — see step 3.</p>
       </div>
     </div>
     <div class="center rv" style="margin-top:24px">
-      <p class="lead"><b>Step 3 · Open the PR</b> with the adapter plus the committed
-      <b>results/your-server.json</b>. CI runs the harness selftest against your adapter contract;
-      reviewers check for task-special-casing — nothing else is subjective. Once merged, your row
-      enters the leaderboard with the same four numbers as every other row.</p>
+      <p class="lead"><b>Step 3 · Open the PR — CI produces the official record.</b> The PR contains
+      your adapter and a one-line spec (<code style="font-family:var(--mono);font-size:.85em">bench: {"server": "npx your-mcp-server", "label": "your-server"}</code>).
+      A GitHub Action then runs the exam on GitHub's infrastructure, from the <b>base repo's
+      harness</b> with only your adapter overlaid — so tasks, fixtures and scoring are exactly
+      what every other row ran on, and no laptop is trusted. Reviewers check the adapter for
+      task-special-casing; the CI scorecard becomes your row.</p>
     </div>
   </div>
 </section>

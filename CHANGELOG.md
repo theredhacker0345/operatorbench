@@ -4,6 +4,32 @@ All notable changes to the OperatorBench harness are recorded here. The bench
 version is what every scorecard carries in its `benchVersion` field; tasks,
 fixtures and scoring only change between versions, never silently mid-version.
 
+## v0.3.0 — 2026-12-17
+
+Integrity and provenance release — the scorecard makes itself.
+
+- **CI-produced records** — a `bench` GitHub Action runs the exam on every
+  submission PR: on GitHub's infrastructure, from the base repo's harness,
+  with only the submitting PR's adapter overlaid. The full per-task scorecard
+  is posted on the PR (pass or fail, every failure's reason); the
+  CI-produced record lands in `results/` with `runner: "ci"`. Submitters can
+  no longer be the source of their own numbers.
+- **`--nonce`** — replay a published run's fixture generation; determinism is
+  now testable, not asserted.
+- **Self-describing records** — `serverVersion`, `adapter`, `author`
+  (from the adapter's `metadata` export), `runner`, `harnessCommit`.
+- **Immutable archive** — every run also lands as
+  `results/archive/<label>-<benchVersion>-<date>-<nonce>.json`, so a
+  leaderboard row never repoints at newer data.
+- **Results validation in CI** — `npm run validate-results` checks schema,
+  task ids, nonce format, provenance fields, and rejects machine-local
+  absolute paths in `server`.
+- **CLI** — `--help`, required `--server` (quote-aware or JSON argv),
+  sanitized `--label`/`--adapter`, exit codes documented.
+- **Docs** — `docs/ADAPTER.md` (the sixteen-method contract as a format
+  spec), issue templates, `CITATION.cff`, `SECURITY.md`, troubleshooting and
+  related-work sections in the README.
+
 ## v0.2.0 — 2026-12-17
 
 The first version official runs are recorded against.

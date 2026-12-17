@@ -1,0 +1,137 @@
+name: bench
+
+# Produces the OFFICIAL scorecard for a submission: the harness runs in CI on
+# GitHub's infrastructure, from the BASE repo's harness code, with ONLY the
+# submitting PR's adapter overlaid. A submitter cannot modify tasks, fixtures,
+# or scoring — and the record is produced by CI, not by anyone's laptop.
+
+on:
+  workflow_dispatch:
+    inputs:
+      adapter:
+        description: "Adapter file name (adapters/<name>.mjs)"
+        required: true
+      server:
+        description: "Server command, e.g. npx some-mcp-server"
+        required: true
+      label:
+        description: "Scorecard label ([a-z0-9-])"
+        required: true
+      server_version:
+        description: "Version of the server under test"
+        required: false
+      commit:
+        description: "Commit the scorecard into results/ (maintainer use)"
+        default: "false"
+  pull_request:
+    paths:
+      - "adapters/**"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read the submission spec (PR body or dispatch inputs)
+        id: spec
+        env:
+          PR_BODY: ${{ github.event.pull_request.body || '' }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "adapter=${{ inputs.adapter }}" >> "$GITHUB_OUTPUT"
+            echo "server=${{ inputs.server }}" >> "$GITHUB_OUTPUT"
+            echo "label=${{ inputs.label }}" >> "$GITHUB_OUTPUT"
+            echo "server_version=${{ inputs.server_version }}" >> "$GITHUB_OUTPUT"
+            echo "commit=${{ inputs.commit }}" >> "$GITHUB_OUTPUT"
+          else
+            LINE=$(printf '%s' "$PR_BODY" | grep -oE 'bench:\s*\{.*\}' | head -1 | sed 's/^bench://')
+            if [ -z "$LINE" ]; then
+              echo "::error::PR body must contain a line like: bench: {\"server\": \"npx your-mcp-server\", \"label\": \"your-server\", \"serverVersion\": \"1.0.0\"}"
+              exit 1
+            fi
+            echo "adapter=$(echo "$LINE" | jq -r '.adapter // .label')" >> "$GITHUB_OUTPUT"
+            echo "server=$(echo "$LINE" | jq -r '.server')" >> "$GITHUB_OUTPUT"
+            echo "label=$(echo "$LINE" | jq -r '.label')" >> "$GITHUB_OUTPUT"
+            echo "server_version=$(echo "$LINE" | jq -r '.serverVersion // ""')" >> "$GITHUB_OUTPUT"
+            echo "commit=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+
+      - name: Restore the BASE harness (only the PR's adapter is taken from the PR)
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch origin "${{ github.base_ref }}"
+          git checkout "origin/${{ github.base_ref }}" -- \
+            run.mjs tasks.mjs server.mjs pages.mjs driver.mjs adapters/parse.mjs \
+            adapters/redhand.mjs scripts package.json package-lock.json
+          # confirm the adapter survived the overlay
+          test -f "adapters/${{ steps.spec.outputs.adapter }}.mjs" || { echo "::error::adapters/${{ steps.spec.outputs.adapter }}.mjs missing"; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Chrome for Testing
+        run: npx --yes @puppeteer/browsers install chrome@stable
+
+      - run: npm ci
+
+      - run: npm run selftest
+
+      - name: Launch headless Chrome (fresh profile, debug port, loopback-safe)
+        run: |
+          CHROME_DIR=$(ls -d ~/.cache/puppeteer/chrome/*/chrome-linux64 | head -1)
+          "$CHROME_DIR/chrome" \
+            --headless=new --no-sandbox --disable-gpu --no-proxy-server \
+            --remote-debugging-port=9333 \
+            --user-data-dir="$GITHUB_WORKSPACE/.chrome-profile" \
+            about:blank &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:9333/json/version && break
+            sleep 1
+          done
+
+      - name: Run the bench (the record CI produces)
+        env:
+          REDHAND_MODE: cdp
+          REDHAND_CDP_PORT: "9333"
+        run: |
+          set -o pipefail
+          node run.mjs \
+            --server "${{ steps.spec.outputs.server }}" \
+            --adapter "${{ steps.spec.outputs.adapter }}" \
+            --label "ci-${{ steps.spec.outputs.label }}" \
+            --runner ci \
+            --server-version "${{ steps.spec.outputs.server_version }}" \
+            --env.REDHAND_MODE=cdp --env.REDHAND_CDP_PORT=9333 2>&1 | tee bench-log.txt
+
+      - name: Upload the scorecard
+        uses: actions/upload-artifact@v4
+        with:
+          name: scorecard-ci-${{ steps.spec.outputs.label }}
+          path: |
+            results/ci-${{ steps.spec.outputs.label }}.json
+            results/archive/*.json
+            bench-log.txt
+
+      - name: Report the full scorecard on the PR (pass or fail)
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          node scripts/pr-comment.mjs "results/ci-${{ steps.spec.outputs.label }}.json" > pr-body.md 2>&1 || true
+          gh pr comment "$PR_NUMBER" --body-file pr-body.md
+
+      - name: Commit the scorecard (maintainer dispatch only)
+        if: github.event_name == 'workflow_dispatch' && inputs.commit == 'true'
+        run: |
+          git config user.name "operatorbench-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git add results/
+          git commit -m "results: ci-${{ steps.spec.outputs.label }} (CI-produced, ${{ steps.spec.outputs.server_version }})" || echo "nothing to commit"
+          git push

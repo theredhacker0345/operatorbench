@@ -20,7 +20,7 @@ import { rowsFor, warehouseFor, feedFor } from "./pages.mjs";
  *     for a competent operator — not script cleverness.
  */
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------- shared helpers (implementation-agnostic) ---------- */
 

@@ -1,31 +1,29 @@
 <!--
-  Submission PR: one adapter + one harness-produced scorecard. See CONTRIBUTING.md.
+  Submission PR: your adapter only. The scorecard is produced by CI.
+  See CONTRIBUTING.md.
 -->
 
 ## Submission: <your-server>
 
+### The bench spec (CI reads this from the PR body — keep it exactly one line)
+
+```
+bench: {"server": "npx your-mcp-server", "label": "your-server", "serverVersion": "0.1.0"}
+```
+
 ### Checklist
 
 - [ ] `adapters/<your-server>.mjs` implements the sixteen-method interface — no task ids, fixture paths, or expected values appear anywhere in it
-- [ ] `results/<your-label>.json` was produced by `npm run bench` at the current bench version (v0.2.x) and carries `benchVersion` + `nonce`
+- [ ] The adapter default-exports its class and exports `metadata = { name, author, url }` (lands in the record and the leaderboard's Author column)
 - [ ] `npm run selftest` passes locally
-- [ ] The scorecard is unedited — the nonce matches a reproducible run
-- [ ] Turn/output counts are plausible for the passes claimed (endpoint-shortcut runs are rejected)
+- [ ] I ran the bench locally to debug; I understand the OFFICIAL record comes from the CI run on this PR
+- [ ] No harness files (`run.mjs`, `tasks.mjs`, `server.mjs`, `pages.mjs`, `driver.mjs`, `adapters/parse.mjs`) are touched — CI restores them from the base branch anyway
 
 ### Server
 
 - **Name / version:** 
 - **What it is:** MCP server / CLI / agent library / other
 - **Browser attachment:** debug port / extension bridge / other
-- **Command the harness should spawn:** 
+- **CI notes:** does `npx your-mcp-server` work on a fresh Linux runner? Any setup it needs?
 
-### Scorecard summary
-
-| metric | value |
-|---|---|
-| pass | /18 |
-| turns | |
-| output | kB |
-| wall | s |
-
-Any notes on environment (browser version, OS, headless/headed):
+CI will post the full per-task scorecard here when the run finishes — pass or fail, with every failure's reason.

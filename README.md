@@ -211,8 +211,50 @@ npm run bench -- --filter t09-iframe-cross-origin
 npm run bench -- --report-md results/RESULTS.md
 ```
 
-Scorecards print to stdout and are written to `results/<label>.json`.
-Commit yours with the harness version that produced it (see
+**CLI flags** (`node run.mjs --help` prints the same):
+
+| flag | meaning |
+|---|---|
+| `--server "<cmd>"` | server under test, spawned over stdio — required (or a JSON argv array) |
+| `--adapter <name>` | `adapters/<name>.mjs`; `redhand` is the reference adapter |
+| `--label <name>` | scorecard label, `[a-z0-9-]` |
+| `--runner <name>` | record provenance: `author` (default) or `ci` |
+| `--server-version <v>` | version of the server under test, recorded verbatim |
+| `--nonce <hex>` | replay a published run's fixture generation (see results/README.md) |
+| `--filter <task-id>` | run one task |
+| `--env.KEY=VAL` | env for the server process (repeatable) |
+| `--report-md <file>` | also write a Markdown per-task table |
+| `--json` | scorecard JSON to stdout; always exits 0 |
+| `--selftest` | harness self-check, no browser |
+
+Exit codes: `0` all tasks passed; `2` at least one failed or the harness hit
+an error. Per-task wall time is capped at 120s.
+
+**Troubleshooting:**
+
+| symptom | cause | fix |
+|---|---|---|
+| snapshot reports 0 elements on every page | system proxy eating loopback | launch the browser with `--no-proxy-server` |
+| `EADDRINUSE 127.0.0.1:8791` | a previous fixture server still runs | kill the process holding 8791/8792 |
+| `Cannot read properties of undefined` in a task script | task script raced a page it expected | re-run; persistent failures are harness bugs — open an issue |
+| `frame form fields not visible (saw 0 inputs)` on t08–t10 | adapter cannot pierce frames | capability gap — expected for DOM-only walkers on t09 |
+| `Element index N no longer exists` | stale snapshot after the page changed | take a fresh snapshot (the harness counts the turn) |
+| scroll/type times out with `Input.dispatchMouseEvent` | the operated tab is backgrounded | switch_tab activates the target now — needs redhand ≥ 4.0.4 |
+
+**Related work.** WebArena and OSWorld evaluate agents inside live web and
+desktop environments with long-tail tasks; BrowserGym and WorkArena provide
+gym-style action spaces over real sites; AgentBench spans multi-environment
+agentic skills. OperatorBench sits deliberately apart: a small, fixed,
+deterministic exam of the **tool layer** itself — what a browser-operating
+server can and cannot do, verified against server truth, with per-run nonces
+and effort metrics (turns, output bytes) that measure cost rather than
+intelligence. It composes with agent benchmarks instead of competing with
+them: an agent is only ever as capable as the tool underneath it.
+
+Scorecards print to stdout and are written to `results/<label>.json` plus an
+immutable copy under `results/archive/`. Local runs are for debugging — the
+official record for a submission is the one the `bench` CI workflow produces
+on the PR (see [Contributing](CONTRIBUTING.md) and
 [Versioning](#versioning--releases)).
 
 ## Results

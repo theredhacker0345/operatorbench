@@ -5,17 +5,21 @@ from "my tool drives a browser" to "my row is on the leaderboard".
 
 ## What counts as a submission
 
-A submission is a **pull request** containing exactly two things:
+A submission is a **pull request containing your adapter** — one file mapping
+your tool's vocabulary onto the sixteen-method interface (`driver.mjs`). The
+shipped reference adapter is the template; the interface is the whole contract.
 
-1. `adapters/<your-server>.mjs` — one adapter mapping your tool's vocabulary
-   onto the sixteen-method interface (`driver.mjs`). The shipped reference
-   adapter is the template; the interface is the whole contract.
-2. `results/<your-label>.json` — a scorecard produced by the harness at the
-   current bench version, carrying the bench version and the run nonce.
+**You do not bring a scorecard. The record makes itself:** when the PR opens, a
+GitHub Action runs the full exam in CI — on GitHub's infrastructure, from the
+**base repo's harness**, with only your adapter file overlaid. Tasks, fixtures
+and scoring cannot be altered by a PR, and no laptop's word needs to be
+trusted. CI posts the complete per-task scorecard on the PR — pass or fail,
+with every failure's reason — and on merge the CI-produced scorecard lands in
+`results/` with `runner: "ci"`.
 
-Nothing else. No harness changes, no task changes, no fixture changes in a
-submission PR — those are separate, maintainer-driven changes that bump the
-bench version.
+Nothing else belongs in a submission PR: no harness changes, no task changes,
+no fixture changes — those are maintainer-driven changes that bump the bench
+version, and CI strips them out anyway.
 
 ## Who can submit
 
@@ -33,9 +37,9 @@ a framework. Requirements:
 1. **Fork + clone**, `npm install`.
 2. **Write the adapter.** Read the reference adapter first — it is the entire
    contract in ~100 lines. Implement the sixteen methods against your tool.
-3. **Selftest** (no browser needed): `npm run selftest`. This validates the
-   harness plumbing and your adapter's presence.
-4. **Run the bench:**
+   Export `metadata = { name, author, url }` beside the class.
+3. **Selftest** (no browser needed): `npm run selftest`.
+4. **Run the bench locally to debug** (your local scorecard is never the record):
 
    ```bash
    npm run bench -- \
@@ -45,11 +49,18 @@ a framework. Requirements:
    ```
 
    Debug a single task with `--filter t08-iframe-same-origin`; emit a Markdown
-   table with `--report-md results/RESULTS.md`.
-5. **Commit the scorecard** — `results/your-server.json` as the harness wrote
-   it. Never hand-edit a scorecard; the nonce must match a reproducible run.
-6. **Open the PR** with the adapter + scorecard. CI runs the selftest. Review
-   checks for task-special-casing and endpoint shortcuts — see the rules below.
+   table with `--report-md results/RESULTS.md`. Replay a published run's exact
+   fixtures with `--nonce <hex>`.
+5. **Open the PR** with the adapter + this one line in the PR body:
+
+   ```
+   bench: {"server": "npx your-mcp-server", "label": "your-server", "serverVersion": "1.0.0"}
+   ```
+
+   CI runs the exam and posts the full per-task scorecard on the PR — pass or
+   fail, with every failure's reason. Iterate until the run reflects your tool
+   honestly, then the maintainer merges and the CI-produced scorecard lands in
+   `results/` with `runner: "ci"`.
 
 ## The three rules
 
@@ -57,8 +68,10 @@ a framework. Requirements:
    interface — nothing in it may know task ids, fixture paths, or expected
    values. Adapters are reviewed line by line.
 2. **Harness-produced scorecards only.** Never quote a number that didn't fall
-   out of `results/`. Hand-edited scorecards are rejected and, if resubmitted,
-   earn a permanent `untrusted` tag.
+   out of `results/`. Since the CI flow, the official record is the one the
+   `bench` workflow produced on the PR; local runs corroborate but never
+   become rows. Hand-edited scorecards are rejected and, if resubmitted, earn
+   a permanent `untrusted` tag.
 3. **Implausible scorecards get rejected.** Interaction tasks passing with
    near-zero turns means the fixture endpoints were hit directly instead of
    through the page. `evaluate()` is for reading state, never for delivering

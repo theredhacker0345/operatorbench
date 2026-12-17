@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1280px;height:640px;overflow:hidden}
+body{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;background:#0A0C12;color:#F5F6F8;position:relative}
+.glow{position:absolute;border-radius:50%;filter:blur(90px);pointer-events:none}
+.g1{width:600px;height:600px;background:rgba(229,72,77,.14);top:-280px;left:-200px}
+.g2{width:620px;height:620px;background:rgba(112,88,255,.09);bottom:-300px;right:-220px}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at 50% 30%,#000 25%,transparent 78%);-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 25%,transparent 78%)}
+.chip{position:absolute;top:52px;right:64px;font-family:Consolas,monospace;font-size:16px;color:#6E7378;border:1px solid rgba(255,255,255,.12);padding:9px 18px;border-radius:100px}
+.chip b{color:#E5484D}
+h1{position:absolute;top:130px;left:64px;font-size:64px;letter-spacing:-.04em;font-weight:700;line-height:1.06}
+h1 .r{color:#E5484D}
+.sub{position:absolute;top:296px;left:64px;color:#8B93A5;font-size:24px;max-width:700px;line-height:1.6}
+.terms{position:absolute;bottom:190px;left:64px;display:flex;gap:12px}
+.term{background:#0D0F15;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:14px 20px 16px;font-family:Consolas,monospace;font-size:15px;color:#C9D0DA}
+.term .c-dim{color:#5F6875}.term .c-ok{color:#5BD08B}.term .c-red{color:#FF6B72}
+.foot{position:absolute;bottom:64px;left:64px;font-family:Consolas,monospace;font-size:19px;color:#6E7378}
+.foot b{color:#E5484D;font-weight:700}
+.rule{position:absolute;left:0;right:0;bottom:0;height:5px;background:#E5484D}
+</style></head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div><div class="grid"></div>
+<div class="chip">18 tasks · <b>server truth</b> · per-run nonces</div>
+<h1>Browser tools claim.<br><span class="r">The exam decides.</span></h1>
+<div class="sub">18 deterministic operator tasks — verified against what the server received, not what the page shows. Any MCP server, same exam.</div>
+<div class="terms">
+  <div class="term"><span class="c-dim">$</span> npm run bench -- --server "npx redhand-mcp"</div>
+  <div class="term"><span class="c-ok">✓</span> t09-iframe-cross-origin <span class="c-dim">4 turns · 9.1kB · 12.4s</span></div>
+  <div class="term"><span class="c-red">✗</span> t11-upload-single <span class="c-dim">upload never reached the server</span></div>
+</div>
+<div class="foot"><b>operatorbench</b> — github.com/theredhacker0345/operatorbench</div>
+<div class="rule"></div>
+</body></html>

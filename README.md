@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src=".github/bench-card.png" alt="OperatorBench" width="640">
+
 # OperatorBench
 
 **The fixed exam for browser-operating tools.**
@@ -7,9 +9,14 @@
 If your tool claims it drives a browser better, it takes this exam.
 The scorecard is the argument.
 
-`18 tasks · server-truth verified · per-run nonces · adapter contract`
+`18 tasks` · `server-truth verified` · `per-run nonces` · `open adapter contract`
 
-[How scoring works](#how-scoring-works) · [The tasks](#the-tasks) · [Adapter contract](#the-adapter-contract) · [Running](#running) · [Results](#results)
+[![selftest](https://github.com/theredhacker0345/operatorbench/actions/workflows/selftest.yml/badge.svg)](https://github.com/theredhacker0345/operatorbench/actions/workflows/selftest.yml)
+[![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![tasks](https://img.shields.io/badge/tasks-18-0E1013)](#the-tasks)
+[![harness](https://img.shields.io/badge/harness-v0.2.0-E5484D)](#versioning--releases)
+
+[How scoring works](#how-scoring-works) · [Anti-gaming](#anti-gaming-by-construction) · [The tasks](#the-tasks) · [Adapter contract](#the-adapter-contract) · [Running](#running) · [Results](#results) · [FAQ](#faq)
 
 </div>
 
@@ -18,45 +25,63 @@ The scorecard is the argument.
 ## Why this exists
 
 Frontier AI can clone a browser-automation tool in a weekend. Every clone
-ships a README with the same three adjectives. Nobody can check the claims,
-so the loudest README wins.
+ships a README with the same three adjectives — *fast*, *accurate*,
+*human-like* — and there has never been a fair way to check the claims. The
+loudest README wins.
 
 OperatorBench ends that. It is a **fixed, deterministic exam**: eighteen real
-operator tasks, every one verified against **what a server received** — not
-what a page displays. Any MCP browser server can be mapped onto the same
-interface, run through the same tasks, and get the same scorecard. The
-numbers are produced by this harness, not by anyone's marketing.
+operator tasks, every one verified against **what a server received** — exact
+form payloads, sha256-verified uploads, answered ids — never against what a
+page happens to display. Any MCP browser server can be mapped onto the same
+interface, run through the same tasks, and get the same scorecard.
 
 The scoreboard doesn't care who wrote your tool. It cares whether the bytes
 arrived, how many round-trips it took you, and how long it held the browser.
 
 ```mermaid
 flowchart LR
-    A["task scripts<br/>(18 scenarios)"] -->|"ToolDriver interface"| B["adapter<br/>(one per server)"]
+    A["task scripts<br/>18 scenarios"] -->|"ToolDriver interface"| B["adapter<br/>one per server"]
     B -->|"MCP stdio"| C["server under test"]
-    C --> D["real browser"]
+    C --> D["real browser<br/>your sessions"]
     D --> E["fixture origins<br/>:8791 app · :8792 frames"]
     E -->|"POST payloads<br/>sha256 uploads"| F["server-truth state"]
-    F --> G["scorecard<br/>pass · turns · wall time"]
+    F --> G["scorecard<br/>pass · turns · kB out · wall time"]
 ```
 
 ## How scoring works
 
-Three numbers per task:
+Three numbers per task, four for the run:
 
-- **pass / fail** — the right bytes must reach the right endpoint: exact form
-  payloads, sha256-verified uploads, answered ids. A tool that "looks like it
-  worked" but never delivered the payload **fails**.
-- **turns** — MCP tool round-trips consumed, counted inside the driver.
-  Precision surfaces score low; snapshot-and-guess loops score high. Fewer
-  turns at the same success rate is strictly better.
-- **wall seconds** — end-to-end, per task.
+| metric | what it answers | counted |
+|---|---|---|
+| **pass / fail** | did the right bytes reach the right endpoint? | server state, always |
+| **turns** | how many MCP round-trips did it cost? | every call, incl. re-snapshots |
+| **output kB** | how much context did it feed the model? | every returned byte |
+| **wall seconds** | how long did it hold the browser? | end-to-end per task |
 
-There is no model in the loop. Task scripts behave like a disciplined
+A tool that "looks like it worked" but never delivered the payload **fails**.
+A tool that passes while flooding the context shows it in **output kB**.
+Precision surfaces score low on turns; snapshot-and-guess loops score high.
+There is no model in the loop: task scripts behave like a disciplined
 operator (snapshot → decide → act → read state-after), written against a
 tool interface. That measures the **capability ceiling of the tool suite
 itself** — deterministically, at zero token cost, identically for every
 competitor. An LLM-in-the-loop leaderboard is on the roadmap.
+
+### What a scorecard looks like
+
+*Format illustration — not results. Real numbers only ever land in
+[`results/`](results/) with the harness version and nonce attached.*
+
+```
+== OPERATORBENCH: some-server ==
+tasks 14/18 · turns 96 · output 71.3kB · wall 84.2s
+ ✓ t01-register-basic
+ ✗ t07-shadow-controls — closed-shadow toggle not found in snapshot
+ ✓ t09-iframe-cross-origin
+ ✗ t11-upload-single — upload never reached the server
+ ...
+```
 
 ## Anti-gaming, by construction
 
@@ -66,12 +91,14 @@ competitor. An LLM-in-the-loop leaderboard is on the roadmap.
    fresh nonce. Nothing can be memorized, pre-baked, or replayed.
 3. **Two real origins.** Pages are served from `127.0.0.1:8791` and `:8792`.
    Different ports are different web origins, so the cross-origin frame
-   tasks exercise a genuine browser boundary — no simulation.
+   tasks exercise a genuine browser boundary — no simulation, no external
+   sites, no flake.
 4. **Decoys.** One task moves the real control mid-flight and parks a Cancel
    button in its old spot. Coordinate-guessers record the wrong answer and
    fail; tools that validate liveness pass.
-5. **Turn accounting in the driver.** Every round-trip counts, including
-   re-snapshots. There is no quiet path to a good score.
+5. **Turn + byte accounting in the driver.** Every round-trip and every
+   returned byte counts, including re-snapshots. There is no quiet path to
+   a good score.
 
 ## The tasks
 
@@ -99,8 +126,8 @@ competitor. An LLM-in-the-loop leaderboard is on the roadmap.
 ## The adapter contract
 
 Tasks never touch page internals and never name a server's tools. They call
-this interface (`driver.mjs`); each server under test ships one adapter
-(`adapters/`) that maps its own vocabulary onto it:
+a twelve-method interface (`driver.mjs`); each server under test ships one
+adapter (`adapters/`) that maps its own vocabulary onto it:
 
 | method | meaning |
 |---|---|
@@ -116,22 +143,32 @@ this interface (`driver.mjs`); each server under test ships one adapter
 [`adapters/redhand.mjs`](adapters/redhand.mjs) maps this onto
 [redhand-mcp](https://github.com/theredhacker0345/redhand)'s 20 tools.
 A missing capability fails its tasks honestly — no upload tool means t11/t12
-fail; no frame piercing means t08–t10 fail. That is the point.
+fail; no frame piercing means t08–t10 fail. **That is the point:** the exam
+scores what your server can actually do, not what its README promises.
 
-**Submit your server:** open a PR adding `adapters/<your-server>.mjs` plus a
-run note. Adapters must not special-case tasks — the interface is the whole
-contract, and review enforces it.
+### For tool authors — five steps
+
+1. Read [`adapters/redhand.mjs`](adapters/redhand.mjs) — it is the whole
+   contract, ~100 lines.
+2. Write `adapters/<your-server>.mjs` with the same twelve methods, backed
+   by your server's tools.
+3. Attach a browser the way YOUR server expects.
+4. `npm run bench -- --server "<your command>" --adapter <your-server> --label <name>`
+5. Open a PR with the adapter + the committed `results/<name>.json`
+   (including the harness version and nonce). Adapters are reviewed for
+   task-special-casing; the interface is the entire contract.
 
 ## Running
 
-Node ≥ 22. The server under test needs a browser attached the way IT expects
-(for redhand: the bridge extension, or a debug port).
+Node ≥ 22. The server under test needs a browser attached the way IT
+expects (for redhand: the bridge extension, or a debug port).
 
 ```bash
 npm install
 npm run selftest                          # verify the harness — no browser needed
 npm run bench -- --server "npx redhand-mcp" --label redhand
 npm run bench -- --filter t09-iframe-cross-origin
+npm run bench -- --report-md results/RESULTS.md
 ```
 
 Scorecards print to stdout and are written to `results/<label>.json`.
@@ -140,10 +177,11 @@ Commit yours with the harness version that produced it (see
 
 ## Results
 
-The `results/` directory is the public record: one JSON per run — label,
-server command, harness version, nonce, per-task pass/turns/time. First
-official runs land with v0.1.0. No results in this README until they come
-from this harness — that is the house rule, for everyone, including us.
+The [`results/`](results/) directory is the public record: one JSON per
+run — label, server command, harness version, nonce, per-task
+pass/turns/output/time. First official runs land with v0.2.0. **No results
+in this README until they come from this harness** — that is the house
+rule, for everyone, including us.
 
 ## Versioning & releases
 
@@ -162,14 +200,39 @@ The exam is the product, so versions track the **exam**:
 - No npm package: the harness is source-only on purpose. It exists to be
   read, run, and PR'd against — not installed.
 
+## FAQ
+
+**Isn't this benchmark written by a competitor?**
+Yes — redhand's author built it, and redhand takes the same exam as everyone
+else. Neutrality here is a process, not a person: server-truth verification,
+per-run nonces, public tasks, and adapters anyone can read and review. If a
+task looks rigged, open an issue — the tasks are the most public part of
+this repo.
+
+**Why no LLM in the loop?**
+Determinism. A scripted operator measures the tool suite's ceiling at zero
+token cost, identically for every competitor. Model-in-the-loop scores
+conflate the model with the tool. An agent-level leaderboard is on the
+roadmap, clearly separated.
+
+**Why only local fixture sites?**
+Determinism and legality. External sites change daily and turn benchmarks
+into coin flips; the fixtures are exact, versioned, and safe. The hard parts
+(cross-origin frames, closed shadow roots, decoys) are all real
+browser-level challenges that don't require someone's production site.
+
+**Can my adapter pre-solve tasks?**
+The interface has no room for it: tasks randomize with per-run nonces, verify
+server-side, and adapters are reviewed. If you find a shortcut, that's a
+harness bug — open an issue and it gets closed for everyone.
+
 ## Contributing
 
 - **Adapters** — PR `adapters/<server>.mjs` following
-  [`adapters/redhand.mjs`](adapters/redhand.mjs). Reviewed for
-  task-special-casing; the interface is the entire contract.
-- **Tasks** — propose scenarios that separate real capability from marketing.
-  A good task is verified server-side, deterministic, and impossible to pass
-  without the capability it names.
+  [`adapters/redhand.mjs`](adapters/redhand.mjs).
+- **Tasks** — propose scenarios that separate real capability from
+  marketing: server-verified, deterministic, impossible to pass without the
+  capability the task names.
 - **Selftest must stay green:** `npm run selftest` refuses to pass while a
   fixture page is unreachable or a task is malformed.
 
@@ -177,7 +240,6 @@ The exam is the product, so versions track the **exam**:
 
 Apache-2.0 — deliberately. The exam only works if everyone can take it.
 
-Built by [theredhacker0345](https://github.com/theredhacker0345) — the
-author of [redhand](https://github.com/theredhacker0345/redhand), which is
-scored here like everyone else. Neutrality is the process, not the person:
-server truth, per-run nonces, public tasks, and adapters anyone can read.
+Built by [theredhacker0345](https://github.com/theredhacker0345) — author of
+[redhand](https://github.com/theredhacker0345/redhand), which is scored here
+like everyone else.

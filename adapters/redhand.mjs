@@ -8,7 +8,7 @@
 import { parseSnapshotLines } from "./parse.mjs";
 
 
-export class RedhandAdapter {
+export default class RedhandAdapter {
   constructor(driver) {
     this.driver = driver;
   }

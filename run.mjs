@@ -6,7 +6,6 @@ import { fileURLToPath } from "node:url";
 import { startFixtureServer } from "./server.mjs";
 import { expectedData, makePngBytes, tasks, writeTmpFile } from "./tasks.mjs";
 import { McpDriver } from "./driver.mjs";
-import { RedhandAdapter } from "./adapters/redhand.mjs";
 import { parseSnapshotLines } from "./adapters/parse.mjs";
 
 /**
@@ -48,6 +47,12 @@ async function main() {
   const serverCmd = argOf("--server")?.split(" ") ?? defaultServerCommand();
   const label = argOf("--label") ?? path.basename(serverCmd.at(-1) ?? "server", ".js");
   const filter = argOf("--filter");
+  const adapterName = argOf("--adapter") ?? "redhand";
+  const adapterMod = await import(`./adapters/${adapterName}.mjs`);
+  const AdapterClass = adapterMod.default ?? adapterMod.RedhandAdapter;
+  if (typeof AdapterClass !== "function") {
+    throw new Error(`adapter "${adapterName}" must default-export an adapter class`);
+  }
 
   const nonce = crypto.randomBytes(4).toString("hex");
   const fixture = await startFixtureServer({ nonce, port: 8791, framePort: 8792 });
@@ -60,9 +65,10 @@ async function main() {
     await driver.start();
     for (const task of selected) {
       await fetch(`${fixture.urls.main}/reset`, { method: "POST" });
-      const adapter = new RedhandAdapter(driver);
+      const adapter = new AdapterClass(driver);
       const started = Date.now();
       const baseTurns = driver.turns;
+      const baseBytes = driver.bytes;
       let outcome;
       try {
         const ctx = buildContext(adapter, fixture, nonce);
@@ -77,10 +83,11 @@ async function main() {
         pass: outcome.pass === true,
         note: outcome.note ?? "",
         turns: driver.turns - baseTurns,
+        bytes: driver.bytes - baseBytes,
         elapsedMs: Date.now() - started,
       });
       const mark = outcome.pass === true ? "PASS" : "FAIL";
-      console.log(`[${mark}] ${task.id} — ${task.title} (${driver.turns - baseTurns} turns, ${((Date.now() - started) / 1000).toFixed(1)}s)${outcome.note ? `\n       ${outcome.note}` : ""}`);
+      console.log(`[${mark}] ${task.id} — ${task.title} (${driver.turns - baseTurns} turns, ${((driver.bytes - baseBytes) / 1000).toFixed(1)}kB out, ${((Date.now() - started) / 1000).toFixed(1)}s)${outcome.note ? `\n       ${outcome.note}` : ""}`);
     }
   } finally {
     await driver.stop().catch(() => undefined);
@@ -91,8 +98,13 @@ async function main() {
   const outDir = path.join(here, "results");
   fs.mkdirSync(outDir, { recursive: true });
   const file = path.join(outDir, `${label}.json`);
-  fs.writeFileSync(file, JSON.stringify({ label, server: serverCmd.join(" "), nonce, at: new Date().toISOString(), results }, null, 2));
+  fs.writeFileSync(file, JSON.stringify({ label, server: serverCmd.join(" "), benchVersion: argOf("--bench-version") ?? "v0.1.0", nonce, at: new Date().toISOString(), results }, null, 2));
   console.log(`\nresults written to ${path.relative(process.cwd(), file)}`);
+  const reportTo = argOf("--report-md");
+  if (reportTo) {
+    fs.writeFileSync(reportTo, markdownReport(label, results));
+    console.log(`markdown table written to ${reportTo}`);
+  }
   if (!JSON_OUT) process.exit(results.every((r) => r.pass) ? 0 : 2);
 }
 
@@ -125,6 +137,21 @@ function buildContext(adapter, fixture, nonce) {
   };
 }
 
+/** Markdown table for results/RESULTS.md — paste-ready, no spin. */
+function markdownReport(label, results) {
+  const passed = results.filter((r) => r.pass).length;
+  const head = [
+    `## ${label}`,
+    "",
+    "| task | result | turns | output | time |",
+    "|---|---|---|---|---|",
+  ];
+  const rows = results.map((r) =>
+    `| ${r.id} | ${r.pass ? "pass" : `fail${r.note ? ` — ${r.note.replace(/\|/g, "/")}` : ""}`} | ${r.turns} | ${(r.bytes / 1000).toFixed(1)}kB | ${(r.elapsedMs / 1000).toFixed(1)}s |`);
+  const tail = ["", `**${passed}/${results.length} passed**`];
+  return [...head, ...rows, ...tail].join("\n") + "\n";
+}
+
 function withTimeout(promise, ms, message) {
   return Promise.race([
     promise,
@@ -140,8 +167,9 @@ function printScorecard(label, results) {
   const passed = results.filter((r) => r.pass);
   const turns = results.reduce((s, r) => s + r.turns, 0);
   const secs = results.reduce((s, r) => s + r.elapsedMs, 0) / 1000;
+  const bytes = results.reduce((s, r) => s + r.bytes, 0);
   console.log(`\n== OPERATORBENCH: ${label} ==`);
-  console.log(`tasks ${passed.length}/${results.length} · turns ${turns} · wall ${secs.toFixed(1)}s`);
+  console.log(`tasks ${passed.length}/${results.length} · turns ${turns} · output ${(bytes / 1000).toFixed(1)}kB · wall ${secs.toFixed(1)}s`);
   for (const r of results) {
     console.log(`${r.pass ? " ✓" : " ✗"} ${r.id}${r.pass ? "" : ` — ${truncate(r.note, 120)}`}`);
   }

@@ -37,6 +37,7 @@ export class McpDriver {
     this.label = label;
     this.callTimeoutMs = callTimeoutMs;
     this.turns = 0;
+    this.bytes = 0;
     this.client = null;
     this.transport = null;
   }
@@ -74,6 +75,11 @@ export class McpDriver {
       .filter((c) => typeof c?.text === "string")
       .map((c) => c.text)
       .join("\n");
+    /* Output bytes = the context bill the model pays per round-trip.
+       Two servers can pass with equal turns while one floods the context. */
+    this.bytes += text.length;
+    const images = (result?.content ?? []).filter((c) => c?.type === "image").length;
+    this.bytes += images * 1200;
     if (result?.isError) {
       throw new ToolCallError(`${name} returned an error: ${text.slice(0, 500)}`, { code: "TOOL_ERROR", raw: text });
     }

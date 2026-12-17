@@ -130,7 +130,7 @@ tasks 14/18 · turns 96 · output 71.3kB · wall 84.2s
 ## The adapter contract
 
 Tasks never touch page internals and never name a server's tools. They call
-a twelve-method interface (`driver.mjs`); each server under test ships one
+a sixteen-method interface (`driver.mjs`); each server under test ships one
 adapter (`adapters/`) that maps its own vocabulary onto it:
 
 | method | meaning |
@@ -163,7 +163,7 @@ scorecard.
 
 1. Read [`adapters/redhand.mjs`](adapters/redhand.mjs) — it is the whole
    contract, ~100 lines.
-2. Write `adapters/<your-server>.mjs` with the same twelve methods, backed
+2. Write `adapters/<your-server>.mjs` with the same sixteen methods, backed
    by your server's tools.
 3. Attach a browser the way YOUR server expects.
 4. `npm run bench -- --server "<your command>" --adapter <your-server> --label <name>`

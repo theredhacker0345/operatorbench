@@ -117,7 +117,7 @@ footer p{margin-bottom:8px}
 <nav class="nav">
   <div class="in">
     <a class="brand" href="#"><i>ob</i>operatorbench</a>
-    <div class="links"><a href="#scoring">Scoring</a><a href="#tasks">Tasks</a><a href="#adapters">Adapters</a><a href="#results">Results</a></div>
+    <div class="links"><a href="#scoring">Scoring</a><a href="#tasks">Tasks</a><a href="#how">How it works</a><a href="#submit">Submit</a><a href="#results">Results</a></div>
     <a class="btn ghost" style="padding:9px 18px;font-size:13.5px" href="https://github.com/theredhacker0345/operatorbench" target="_blank" rel="noopener">GitHub ↗</a>
   </div>
 </nav>
@@ -132,13 +132,13 @@ footer p{margin-bottom:8px}
     the same exam, scored on pass · turns · output · time.</p>
     <div class="cta">
       <a class="btn dark" href="https://github.com/theredhacker0345/operatorbench" target="_blank" rel="noopener">Read the harness</a>
-      <a class="btn ghost" href="#adapters">Submit your server</a>
+      <a class="btn ghost" href="#submit">Submit your server</a>
     </div>
     <div class="stats">
       <span><b>18</b>tasks</span>
       <span><b>server truth</b>verification</span>
       <span><b>per-run</b>nonces</span>
-      <span><b>1-method</b>adapter surface ×12</span>
+      <span><b>16-method</b>adapter surface</span>
     </div>
     <div class="mock">
       <div class="bar"><i></i><i></i><i></i></div>
@@ -217,29 +217,136 @@ footer p{margin-bottom:8px}
   <div class="wrap">
     <div class="center rv">
       <p class="eyebrow">The adapter contract</p>
-      <h2 class="h2">Twelve methods. The whole contract.</h2>
+      <h2 class="h2">Sixteen methods. The whole contract.</h2>
       <p class="lead">Tasks never name a server's tools. Each server ships one adapter mapping its
       vocabulary onto the interface — the shipped reference adapter is the template. A missing capability
       fails its tasks honestly: no upload tool fails t11/t12; no frame piercing fails t08–t10.</p>
     </div>
+    <div class="tbl rv">
+      <table>
+        <thead><tr><th>method</th><th>meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>snapshot({diffOnly})</code></td><td>indexed interactive elements — index, tag, text, rect</td></tr>
+          <tr><td><code>click(i)</code> · <code>hover(i)</code> · <code>type(i, text)</code></td><td>act on an index from the last snapshot</td></tr>
+          <tr><td><code>press(key)</code> · <code>scroll(dir, notches)</code> · <code>select(i, value)</code></td><td>input primitives</td></tr>
+          <tr><td><code>upload(i, paths)</code></td><td>real files into a file input</td></tr>
+          <tr><td><code>evaluate(expr)</code></td><td>JS in the page, JSON result</td></tr>
+          <tr><td><code>awaitCondition(spec)</code> · <code>waitSettled()</code></td><td>waits</td></tr>
+          <tr><td><code>navigate(url)</code></td><td>drive the attached tab to a URL</td></tr>
+          <tr><td><code>tabs()</code> · <code>switchTab(id)</code></td><td>the tab surface</td></tr>
+          <tr><td><code>extract(spec)</code> · <code>network(since)</code></td><td>observation</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="sect" id="how" style="padding-top:0">
+  <div class="wrap">
+    <div class="center rv">
+      <p class="eyebrow">How it works</p>
+      <h2 class="h2">One run, four moving parts.</h2>
+    </div>
     <div class="grid g2" style="margin-top:44px">
       <div class="card rv">
-        <p class="eyebrow" style="color:var(--dim)">Run it</p>
-        <pre style="margin-top:16px">npm install
-npm run selftest
-
-npm run bench -- \
-  --server "npx your-mcp-server" \
-  --label your-server</pre>
+        <p class="eyebrow" style="color:var(--dim)">1 · The harness boots the world</p>
+        <p class="lead" style="font-size:15px">Two fixture origins come up on 127.0.0.1 with a
+        <b>per-run nonce</b> baked into every page and endpoint. Tasks are fixed — the same 18 pages,
+        the same checks, every run, every server.</p>
       </div>
       <div class="card rv">
-        <p class="eyebrow" style="color:var(--dim)">Submit your server</p>
-        <pre style="margin-top:16px">1. read the reference adapter (~100 lines)
-2. write adapters/your-server.mjs
-3. attach a browser your way
-4. run the bench, commit results/
-5. open the PR</pre>
+        <p class="eyebrow" style="color:var(--dim)">2 · Your server operates a real browser</p>
+        <p class="lead" style="font-size:15px">The harness spawns your server and talks to it through
+        your adapter only. Your server attaches a browser the way it wants — debug port, extension
+        bridge, anything — and drives the pages like an agent would: snapshot, click, type.</p>
       </div>
+      <div class="card rv">
+        <p class="eyebrow" style="color:var(--dim)">3 · Server truth decides</p>
+        <p class="lead" style="font-size:15px">Passing is not what the page shows. Each task checks
+        what <b>the fixture server received</b>: the exact payload, the exact file bytes (sha256), the
+        request on the wire. A page that lies about success fails the task.</p>
+      </div>
+      <div class="card rv">
+        <p class="eyebrow" style="color:var(--dim)">4 · The scorecard comes out</p>
+        <p class="lead" style="font-size:15px">Per task: pass · turns · output bytes · wall time.
+        One JSON per run in <b>results/</b>, carrying the harness version and the nonce it ran under.
+        A run that can't be reproduced from its record doesn't count.</p>
+      </div>
+    </div>
+    <div class="grid g2" style="margin-top:22px">
+      <div class="card rv">
+        <p class="eyebrow" style="color:var(--dim)">Who can submit</p>
+        <p class="lead" style="font-size:15px"><b>Any tool that operates a real browser</b> — an MCP
+        server, a CLI, an agent library, a framework. If an adapter (the sixteen methods above) can
+        map your surface onto the interface, you can take the exam. Browser requirement: a real
+        Chrome/Chromium the harness's fixture pages can reach on loopback.</p>
+      </div>
+      <div class="card rv">
+        <p class="eyebrow" style="color:var(--dim)">The three rules</p>
+        <p class="lead" style="font-size:15px"><b>1.</b> No task-special-casing in the adapter —
+        adapters are reviewed; the interface is the whole contract. <b>2.</b> Scorecards come only
+        from the harness — never quote a number that didn't fall out of <b>results/</b>.
+        <b>3.</b> Implausible scorecards (interaction passes with near-zero turns) are rejected —
+        the endpoint shortcut is the most visible thing in a results diff.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sect" id="submit" style="padding-top:0">
+  <div class="wrap">
+    <div class="center rv">
+      <p class="eyebrow">Submit your server</p>
+      <h2 class="h2">One adapter file. One run. One PR.</h2>
+    </div>
+    <div class="grid g2" style="margin-top:44px">
+      <div class="card rv">
+        <p class="eyebrow" style="color:var(--dim)">Step 1 · Write the adapter</p>
+        <pre style="margin-top:16px">// adapters/your-server.mjs
+export default class YourServerAdapter {
+  async snapshot({ diffOnly = false } = {}) {}
+  async click(index) {}
+  async type(index, text) {}
+  async press(key) {}
+  async scroll(direction, amount = 3) {}
+  async select(index, value) {}
+  async hover(index) {}
+  async upload(index, paths) {}
+  async evaluate(expression) {}
+  async waitSettled() {}
+  async awaitCondition(spec) {}
+  async navigate(url) {}
+  async tabs() {}
+  async switchTab(targetId) {}
+  async extract(spec) {}
+  async network(since) {}
+}</pre>
+        <p class="note" style="margin-top:12px">Read the shipped reference adapter first — it is the
+        entire contract in ~100 lines, mapping these methods onto a real server's tools.</p>
+      </div>
+      <div class="card rv">
+        <p class="eyebrow" style="color:var(--dim)">Step 2 · Run the exam</p>
+        <pre style="margin-top:16px">git clone https://github.com/theredhacker0345/operatorbench
+cd operatorbench && npm install
+
+npm run selftest                       # harness checks, no browser
+
+# start your server's browser the way YOUR server expects, then:
+npm run bench -- \
+  --server "npx your-mcp-server" \
+  --adapter your-server \
+  --label your-server</pre>
+        <p class="note" style="margin-top:12px">The scorecard prints and lands in
+        <b>results/your-server.json</b> with the harness version and nonce. Filter to one task
+        while debugging: <b>--filter t08-iframe-same-origin</b>. Markdown report:
+        <b>--report-md results/RESULTS.md</b>.</p>
+      </div>
+    </div>
+    <div class="center" style="margin-top:26px">
+      <p class="lead"><b>Step 3 · Open the PR</b> — the adapter plus the committed
+      <b>results/your-server.json</b>. CI runs the selftest against your adapter contract.
+      Once reviewed, your row appears on the scoreboard below — measured under the same
+      tasks, the same nonces, the same four numbers as everyone else.</p>
     </div>
   </div>
 </section>
@@ -270,7 +377,9 @@ npm run bench -- \
     <p class="lead center" style="margin-top:18px">Scores are measured, not claimed: every row links to
     its full per-task record with the nonce it ran under, in
     <a href="https://github.com/theredhacker0345/operatorbench/tree/main/results">results/</a>.
-    Send a PR with your adapter and your row lands the same way.</p>
+    This table is the leaderboard — one row per accepted run, newest bench version per server.
+    The first rows come from the harness author's own tool, submitted exactly the way
+    <a href="#submit">anyone else's server</a> would be. Your row lands the same way.</p>
   </div>
 </section>
 

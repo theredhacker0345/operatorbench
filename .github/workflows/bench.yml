@@ -112,7 +112,12 @@ jobs:
             --label "ci-${{ steps.spec.outputs.label }}" \
             --runner ci \
             --server-version "${{ steps.spec.outputs.server_version }}" \
-            --env.REDHAND_MODE=cdp --env.REDHAND_CDP_PORT=9333 2>&1 | tee bench-log.txt
+            --env.REDHAND_MODE=cdp --env.REDHAND_CDP_PORT=9333 2>&1 | tee bench-log.txt || true
+          code=${PIPESTATUS[0]}
+          echo "run.mjs exit: $code"
+          # exit 0 = clean sweep; exit 2 = a scorecard with failing tasks — the
+          # record is still the deliverable. Anything else is a harness error.
+          if [ "$code" != "0" ] && [ "$code" != "2" ]; then exit "$code"; fi
 
       - name: Upload the scorecard
         uses: actions/upload-artifact@v4

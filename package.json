@@ -1,6 +1,6 @@
 {
   "name": "operatorbench",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "OperatorBench — deterministic browser-operator tasks scored server-side; runnable against any browser-operating tool through a small adapter.",
   "type": "module",
@@ -14,6 +14,7 @@
     "validate-results": "node scripts/validate-results.mjs"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0"
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "@playwright/mcp": "^0.0.88"
   }
 }

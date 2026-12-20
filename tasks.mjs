@@ -124,7 +124,7 @@ export const tasks = [
       const select = (await snapshot(ctx.adapter)).find((e) => e.tag === "select");
       if (!select) return fail("no select found");
       await ctx.adapter.select(select.index, values.cohort);
-      const checkbox = (await snapshot(ctx.adapter)).find((e) => e.tag === "input" && e.text === "accept-terms");
+      const checkbox = (await snapshot(ctx.adapter)).find((e) => e.tag === "input" && e.role === "checkbox" && /accept/i.test(e.text));
       if (!checkbox) return fail("no terms checkbox found");
       await ctx.adapter.click(checkbox.index, "fast");
       await clickText(ctx.adapter, "Create account", { tag: "button" });
@@ -155,7 +155,7 @@ export const tasks = [
         if (els.length < 3) throw new Error(`expected 3 text inputs, saw ${els.length}`);
         /* browser_type inserts at the caret — clear fields before refilling */
         for (const el of els) {
-          await ctx.adapter.evaluate(`(() => { const el = document.querySelector('[data-redhand-id="${el.index}"]'); if (el) el.value = ""; return true; })()`);
+          await ctx.adapter.clear(el.index);
         }
         await ctx.adapter.type(els[0].index, name, "fast");
         await ctx.adapter.type(els[1].index, email, "fast");

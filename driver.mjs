@@ -70,7 +70,7 @@ export class McpDriver {
     const started = Date.now();
     let result;
     try {
-      result = await this.client.callTool({ name, arguments: args }, undefined, { timeoutMs: this.callTimeoutMs });
+      result = await this.client.callTool({ name, arguments: args }, undefined, { timeout: this.callTimeoutMs, timeoutMs: this.callTimeoutMs });
     } catch (err) {
       const message = String(err?.message ?? err);
       throw new ToolCallError(`${name} failed: ${message}`, { raw: err });

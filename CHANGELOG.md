@@ -4,6 +4,30 @@ All notable changes to the OperatorBench harness are recorded here. The bench
 version is what every scorecard carries in its `benchVersion` field; tasks,
 fixtures and scoring only change between versions, never silently mid-version.
 
+## v0.4.0 — 2026-12-20
+
+The first competitor row — and a neutrality sweep the row forced.
+
+- **`adapters/playwright-mcp.mjs`** — the second bundled adapter, mapping the
+  contract onto [Microsoft's playwright-mcp](https://github.com/microsoft/playwright-mcp)
+  (accessibility-tree refs, `browser_click`/`type`/`select_option`,
+  `browser_file_upload` chooser flow, `browser_network_requests`). Scored
+  **16/18** (286 turns) on v0.4.0; the two opens are honest capability gaps of
+  an a11y-only snapshot — closed shadow roots (t07) and pointer-cursor hover
+  triggers (t13) — documented on the record, not papered over.
+- **`clear(index)` joins the contract** (seventeen methods) — tasks must no
+  longer clear fields through `evaluate` page mutations, which violated the
+  harness's own read-only rule and happened to lean on a redhand-only DOM
+  annotation (`data-redhand-id`). redhand implements it as click + select-all
+  + delete; playwright-mcp as its native empty fill.
+- **Task neutrality fixes** — t01 finds the terms checkbox by any surface's
+  rendering instead of redhand's value-attribute quirk; t02 clears fields via
+  the contract instead of redhand internals. A competitor adapter can now be
+  written without touching redhand-specific behavior.
+- **Driver timeout fix** — the driver passed `timeoutMs` where the MCP SDK
+  reads `timeout`, silently capping every tool call at 60s. Now threads the
+  configured value (first browser launch no longer trips it).
+
 ## v0.3.0 — 2026-12-17
 
 Integrity and provenance release — the scorecard makes itself.

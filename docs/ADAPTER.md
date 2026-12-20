@@ -1,7 +1,7 @@
 # Writing an adapter
 
 An adapter is one file, `adapters/<your-server>.mjs`, mapping your tool's
-surface onto sixteen methods. The tasks call these methods and nothing else —
+surface onto seventeen methods. The tasks call these methods and nothing else —
 this document is the exact contract. The reference adapter
 (`adapters/redhand.mjs`, ~100 lines) is a complete working example.
 
@@ -16,7 +16,7 @@ export default class YourServerAdapter {
   constructor(driver) {
     this.driver = driver;         // the harness's call channel — see below
   }
-  /* ...the sixteen methods... */
+  /* ...the seventeen methods... */
 }
 ```
 
@@ -27,7 +27,7 @@ server (spawned by the harness from `--server`) and returns
 `{ text }` — the joined text output of the call. Every call counts as one
 turn on the scorecard, including re-snapshots and retries.
 
-## The sixteen methods
+## The seventeen methods
 
 Return shapes are normative. Where a method cannot honor its contract, throw
 `Error` with a human-readable message — the harness records it as the task's
@@ -63,6 +63,8 @@ network traffic, throw — t16 then fails honestly.
 async click(index)          // mouse click on the indexed element
 async hover(index)          // hover state (must fire real mouseover/out)
 async type(index, text)     // focus and type; must fire input events
+async clear(index)          // focus and empty the field (select-all + delete
+                            //   or the tool's native clear — as a user would)
 async press(key)            // a keyboard key ("Enter", "Escape", …)
 async scroll(dir, notches)  // "up" | "down"; notches is a rough magnitude
 async select(index, value)  // pick an <option> by value on the indexed <select>

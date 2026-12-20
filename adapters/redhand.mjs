@@ -38,6 +38,13 @@ export default class RedhandAdapter {
     await this.driver.call("browser_type", args);
   }
 
+  /** Empty the field the way a user would: focus, select-all, delete. */
+  async clear(index) {
+    await this.driver.call("browser_click", { index });
+    await this.driver.call("browser_press", { key: "ctrl+a" });
+    await this.driver.call("browser_press", { key: "delete" });
+  }
+
   async press(key) {
     await this.driver.call("browser_press", { key });
   }

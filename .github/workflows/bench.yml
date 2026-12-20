@@ -80,6 +80,11 @@ jobs:
 
       - run: npm ci
 
+      # Bundled non-redhand adapters (e.g. playwright-mcp) spawn their own
+      # browser; install the bundled playwright's chromium so their runs work.
+      - name: Install the bundled competitors' browser (playwright chromium)
+        run: npx playwright install chromium
+
       - run: npm run selftest
 
       - name: Launch headless Chrome (fresh profile, debug port, loopback-safe)

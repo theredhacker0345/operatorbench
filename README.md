@@ -137,7 +137,7 @@ stated bar, not whether it can guess a hidden one.
 ## The adapter contract
 
 Tasks never touch page internals and never name a server's tools. They call
-a sixteen-method interface (`driver.mjs`); each server under test ships one
+a seventeen-method interface (`driver.mjs`); each server under test ships one
 adapter (`adapters/`) that maps its own vocabulary onto it:
 
 | method | meaning |
@@ -151,8 +151,11 @@ adapter (`adapters/`) that maps its own vocabulary onto it:
 | `tabs()` / `switchTab(id)` | tab surface |
 | `extract(spec)` / `network(since)` | observation |
 
-[`adapters/redhand.mjs`](adapters/redhand.mjs) maps this onto
-[redhand-mcp](https://github.com/theredhacker0345/redhand)'s 20 tools.
+Two adapters ship in-repo: [`adapters/redhand.mjs`](adapters/redhand.mjs) maps this onto
+[redhand-mcp](https://github.com/theredhacker0345/redhand)'s 22 tools, and
+[`adapters/playwright-mcp.mjs`](adapters/playwright-mcp.mjs) maps it onto
+[Microsoft's playwright-mcp](https://github.com/microsoft/playwright-mcp) — the
+leaderboard's first external row (16/18 on v0.4.0).
 A missing capability fails its tasks honestly — no upload tool means t11/t12
 fail; no frame piercing means t08–t10 fail. **That is the point:** the exam
 scores what your server can actually do, not what its README promises.
@@ -170,7 +173,7 @@ scorecard.
 
 1. Read [`adapters/redhand.mjs`](adapters/redhand.mjs) — it is the whole
    contract, ~100 lines.
-2. Write `adapters/<your-server>.mjs` with the same sixteen methods, backed
+2. Write `adapters/<your-server>.mjs` with the same seventeen methods, backed
    by your server's tools.
 3. Attach a browser the way YOUR server expects.
 4. `npm run bench -- --server "<your command>" --adapter <your-server> --label <name>`

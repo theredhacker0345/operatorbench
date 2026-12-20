@@ -5,3 +5,4 @@ node_modules/
 .fixture-serve.mjs
 .debug*.mjs
 .debug*.out
+.playwright-mcp/

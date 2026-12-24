@@ -92,6 +92,7 @@ jobs:
           CHROME_DIR=$(ls -d ~/.cache/puppeteer/chrome/*/chrome-linux64 | head -1)
           "$CHROME_DIR/chrome" \
             --headless=new --no-sandbox --disable-gpu --no-proxy-server \
+            --window-size=1280,800 \
             --remote-debugging-port=9333 \
             --user-data-dir="$GITHUB_WORKSPACE/.chrome-profile" \
             about:blank &

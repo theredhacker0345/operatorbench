@@ -1,0 +1,29 @@
+{
+  "label": "redhand-430",
+  "server": "node C:/Users/Ubaid/Downloads/projects/redhand/packages/mcp/dist/bin.js",
+  "serverVersion": "4.3.0",
+  "adapter": "redhand",
+  "author": "theredhacker0345",
+  "adapterUrl": "https://github.com/theredhacker0345/redhand",
+  "runner": "author",
+  "harnessCommit": "96fcd9b",
+  "env": {
+    "REDHAND_MODE": "cdp",
+    "REDHAND_CDP_PORT": "9975"
+  },
+  "benchVersion": "v0.4.0",
+  "nonce": "d69a598e",
+  "at": "2026-12-24T21:33:23.218Z",
+  "results": [
+    {
+      "id": "t09-iframe-cross-origin",
+      "title": "Pay inside a GENUINELY cross-origin iframe (OOPiF)",
+      "goal": "The payment widget is a different web origin. Fill holder + card number, pay; the widget's OWN origin endpoint must receive the record.",
+      "pass": true,
+      "note": "",
+      "turns": 13,
+      "bytes": 1325,
+      "elapsedMs": 24045
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+[FAIL] t01-register-basic — Create account — 6-field form with select + checkbox (13 turns, 2.0kB out, 10.7s)
+       no terms checkbox found
+[PASS] t02-register-validation — Read validation errors, then correct them (40 turns, 9.6kB out, 64.3s)
+[PASS] t03-login-session — Sign in with supplied credentials (redacted password field) (12 turns, 1.0kB out, 18.5s)
+[PASS] t04-wizard-3step — 3-step wizard with carried state and derived pricing (19 turns, 1.8kB out, 18.5s)
+[PASS] t05-table-extract — Extract the highest-growth row from a rendered table (11 turns, 0.8kB out, 12.0s)
+[PASS] t06-pagination-find — Find the one qualifying record across paginated inventory (13 turns, 1.6kB out, 12.3s)
+[PASS] t07-shadow-controls — Operate open AND closed shadow roots (13 turns, 1.4kB out, 17.0s)
+[PASS] t08-iframe-same-origin — Fill a form inside a same-origin iframe (13 turns, 1.2kB out, 19.1s)
+[FAIL] t09-iframe-cross-origin — Pay inside a GENUINELY cross-origin iframe (OOPiF) (7 turns, 0.1kB out, 17.7s)
+       harness/task error: frame form fields not visible (saw 0 inputs)
+[PASS] t10-nested-frames — Approve inside a frame-within-a-frame (10 turns, 0.4kB out, 14.5s)
+[PASS] t11-upload-single — Upload one PNG through a file input (12 turns, 1.0kB out, 19.6s)
+[PASS] t12-upload-multi — Upload two files in one bundle (12 turns, 1.1kB out, 15.9s)
+[PASS] t13-hover-menu — Reveal a hover menu and use it (11 turns, 0.6kB out, 12.5s)
+[PASS] t14-lazy-scroll — Scroll-load a 120-item feed and open the beacon entry (33 turns, 4.2kB out, 22.3s)
+[PASS] t15-slow-control — Wait out a disabled control (no spam) (10 turns, 0.3kB out, 11.5s)
+[PASS] t16-network-trace — Correlate a UI action with its API request (16 turns, 1.6kB out, 21.1s)
+[PASS] t17-tab-handoff — Carry values across two tabs (24 turns, 3.0kB out, 20.3s)
+[PASS] t18-stale-recovery — Recover when the page swaps a control mid-flight (11 turns, 0.8kB out, 11.4s)
+
+== OPERATORBENCH: 4-2-0-pointer-local ==
+tasks 16/18 · turns 280 · output 32.5kB · wall 339.1s
+ ✗ t01-register-basic — no terms checkbox found
+ ✓ t02-register-validation
+ ✓ t03-login-session
+ ✓ t04-wizard-3step
+ ✓ t05-table-extract
+ ✓ t06-pagination-find
+ ✓ t07-shadow-controls
+ ✓ t08-iframe-same-origin
+ ✗ t09-iframe-cross-origin — harness/task error: frame form fields not visible (saw 0 inputs)
+ ✓ t10-nested-frames
+ ✓ t11-upload-single
+ ✓ t12-upload-multi
+ ✓ t13-hover-menu
+ ✓ t14-lazy-scroll
+ ✓ t15-slow-control
+ ✓ t16-network-trace
+ ✓ t17-tab-handoff
+ ✓ t18-stale-recovery
+
+results written to results\4-2-0-pointer-local.json
+archived as results\archive\4-2-0-pointer-local-v0.4.0-2026-12-23-c9432206.json

@@ -1,0 +1,42 @@
+[PASS] t01-register-basic — Create account — 6-field form with select + checkbox (18 turns, 4.6kB out, 14.3s)
+[PASS] t02-register-validation — Read validation errors, then correct them (40 turns, 11.0kB out, 71.0s)
+[PASS] t03-login-session — Sign in with supplied credentials (redacted password field) (12 turns, 1.2kB out, 22.9s)
+[PASS] t04-wizard-3step — 3-step wizard with carried state and derived pricing (19 turns, 2.1kB out, 28.5s)
+[PASS] t05-table-extract — Extract the highest-growth row from a rendered table (11 turns, 0.9kB out, 15.9s)
+[PASS] t06-pagination-find — Find the one qualifying record across paginated inventory (13 turns, 1.8kB out, 16.4s)
+[PASS] t07-shadow-controls — Operate open AND closed shadow roots (13 turns, 1.6kB out, 17.2s)
+[PASS] t08-iframe-same-origin — Fill a form inside a same-origin iframe (13 turns, 1.3kB out, 19.5s)
+[PASS] t09-iframe-cross-origin — Pay inside a GENUINELY cross-origin iframe (OOPiF) (13 turns, 1.3kB out, 23.6s)
+[PASS] t10-nested-frames — Approve inside a frame-within-a-frame (10 turns, 0.5kB out, 22.7s)
+[PASS] t11-upload-single — Upload one PNG through a file input (12 turns, 1.1kB out, 19.8s)
+[PASS] t12-upload-multi — Upload two files in one bundle (12 turns, 1.2kB out, 23.1s)
+[PASS] t13-hover-menu — Reveal a hover menu and use it (11 turns, 0.7kB out, 13.1s)
+[PASS] t14-lazy-scroll — Scroll-load a 120-item feed and open the beacon entry (33 turns, 5.1kB out, 23.2s)
+[PASS] t15-slow-control — Wait out a disabled control (no spam) (10 turns, 0.4kB out, 15.3s)
+[PASS] t16-network-trace — Correlate a UI action with its API request (16 turns, 1.8kB out, 23.1s)
+[PASS] t17-tab-handoff — Carry values across two tabs (24 turns, 3.3kB out, 27.7s)
+[PASS] t18-stale-recovery — Recover when the page swaps a control mid-flight (11 turns, 0.9kB out, 16.3s)
+
+== OPERATORBENCH: redhand-430 ==
+tasks 18/18 · turns 291 · output 40.7kB · wall 413.8s
+ ✓ t01-register-basic
+ ✓ t02-register-validation
+ ✓ t03-login-session
+ ✓ t04-wizard-3step
+ ✓ t05-table-extract
+ ✓ t06-pagination-find
+ ✓ t07-shadow-controls
+ ✓ t08-iframe-same-origin
+ ✓ t09-iframe-cross-origin
+ ✓ t10-nested-frames
+ ✓ t11-upload-single
+ ✓ t12-upload-multi
+ ✓ t13-hover-menu
+ ✓ t14-lazy-scroll
+ ✓ t15-slow-control
+ ✓ t16-network-trace
+ ✓ t17-tab-handoff
+ ✓ t18-stale-recovery
+
+results written to results\redhand-430.json
+archived as results\archive\redhand-430-v0.4.0-2026-12-25-f0828106.json

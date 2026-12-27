@@ -20,7 +20,7 @@ The scorecard is the argument.
 
 [How scoring works](#how-scoring-works) · [Anti-gaming](#anti-gaming-by-construction) · [The tasks](#the-tasks) · [Adapter contract](#the-adapter-contract) · [Running](#running) · [Results](#results) · [FAQ](#faq)
 
-**Docs:** [Task definitions & pass conditions](docs/TASKS.md) · [Contributing / submission guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [The results record](results/README.md)
+**Docs:** [Task definitions & pass conditions](docs/TASKS.md) · [Contributing / submission guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [The results record](results/README.md) · [Roadmap to v1.0](docs/ROADMAP.md)
 
 </div>
 

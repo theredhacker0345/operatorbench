@@ -16,11 +16,11 @@ The scorecard is the argument.
 [![selftest](https://github.com/theredhacker0345/operatorbench/actions/workflows/selftest.yml/badge.svg)](https://github.com/theredhacker0345/operatorbench/actions/workflows/selftest.yml)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![tasks](https://img.shields.io/badge/tasks-18-0E1013)](#the-tasks)
-[![harness](https://img.shields.io/badge/harness-v0.2.0-E5484D)](#versioning--releases)
+[![harness](https://img.shields.io/badge/harness-v0.4.0-E5484D)](#versioning--releases)
 
 [How scoring works](#how-scoring-works) · [Anti-gaming](#anti-gaming-by-construction) · [The tasks](#the-tasks) · [Adapter contract](#the-adapter-contract) · [Running](#running) · [Results](#results) · [FAQ](#faq)
 
-**Docs:** [Task definitions & pass conditions](docs/TASKS.md) · [Contributing / submission guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [The results record](results/README.md)
+**Docs:** [Task definitions & pass conditions](docs/TASKS.md) · [Contributing / submission guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [The results record](results/README.md) · [Roadmap to v1.0](docs/ROADMAP.md)
 
 </div>
 
@@ -143,11 +143,11 @@ adapter (`adapters/`) that maps its own vocabulary onto it:
 | method | meaning |
 |---|---|
 | `snapshot({diffOnly})` | indexed interactive elements: `{index, tag, text, x, y, width, height}` |
-| `click(i)` / `hover(i)` / `type(i, text)` | act on an index |
+| `click(i)` / `hover(i)` / `type(i, text)` / `clear(i)` | act on an index |
 | `press(key)` / `scroll(dir, notches)` / `select(i, value)` | primitives |
 | `upload(i, paths)` | real files into a file input |
 | `evaluate(expr)` | JS in the page, JSON result |
-| `awaitCondition(spec)` / `waitSettled()` | waits |
+| `awaitCondition(spec)` / `waitSettled()` / `navigate(url)` | waits and navigation |
 | `tabs()` / `switchTab(id)` | tab surface |
 | `extract(spec)` / `network(since)` | observation |
 
@@ -265,6 +265,11 @@ on the PR (see [Contributing](CONTRIBUTING.md) and
 The [`results/`](results/) directory is the public record: one JSON per
 run — label, server command, harness version, nonce, per-task
 pass/turns/output/time.
+
+The current board holds the current bench version only. Records from
+superseded versions, and runs whose command only works on one machine, live
+under `results/legacy/` and are never mixed into it
+([layout and rules](results/README.md)).
 
 - **v0.1.0** shipped the harness itself; no official runs were recorded
   against it.

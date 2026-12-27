@@ -1,8 +1,15 @@
 node_modules/
-.bench-profile/
-.bench-browser.log
+
+# local bench working state
+.bench-*
+.chrome-profile/
+bench-state/
+.playwright-mcp/
+
+# scratch files from local debugging
+.debug*
 .fixture.log
 .fixture-serve.mjs
-.debug*.mjs
-.debug*.out
-.playwright-mcp/
+
+# generated output (never committed; CI builds it)
+dist/

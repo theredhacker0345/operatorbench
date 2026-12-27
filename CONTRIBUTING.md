@@ -6,7 +6,7 @@ from "my tool drives a browser" to "my row is on the leaderboard".
 ## What counts as a submission
 
 A submission is a **pull request containing your adapter** — one file mapping
-your tool's vocabulary onto the sixteen-method interface (`driver.mjs`). The
+your tool's vocabulary onto the seventeen-method interface (`driver.mjs`). The
 shipped reference adapter is the template; the interface is the whole contract.
 
 **You do not bring a scorecard. The record makes itself:** when the PR opens, a
@@ -29,14 +29,14 @@ a framework. Requirements:
 - A real Chrome/Chromium your tool drives (headless or headed).
 - The fixture pages (127.0.0.1:8791 / :8792) must load in that browser — run
   your browser with loopback excluded from any system proxy.
-- Your tool must expose the sixteen capabilities the adapter interface covers.
+- Your tool must expose the seventeen capabilities the adapter interface covers.
   Missing capabilities are fine — their tasks fail honestly on the scorecard.
 
 ## Steps
 
 1. **Fork + clone**, `npm install`.
 2. **Write the adapter.** Read the reference adapter first — it is the entire
-   contract in ~100 lines. Implement the sixteen methods against your tool.
+   contract in ~100 lines. Implement the seventeen methods against your tool.
    Export `metadata = { name, author, url }` beside the class.
 3. **Selftest** (no browser needed): `npm run selftest`.
 4. **Run the bench locally to debug** (your local scorecard is never the record):

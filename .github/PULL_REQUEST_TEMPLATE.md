@@ -13,7 +13,7 @@ bench: {"server": "npx your-mcp-server", "label": "your-server", "serverVersion"
 
 ### Checklist
 
-- [ ] `adapters/<your-server>.mjs` implements the sixteen-method interface — no task ids, fixture paths, or expected values appear anywhere in it
+- [ ] `adapters/<your-server>.mjs` implements the seventeen-method interface — no task ids, fixture paths, or expected values appear anywhere in it
 - [ ] The adapter default-exports its class and exports `metadata = { name, author, url }` (lands in the record and the leaderboard's Author column)
 - [ ] `npm run selftest` passes locally
 - [ ] I ran the bench locally to debug; I understand the OFFICIAL record comes from the CI run on this PR

@@ -99,7 +99,7 @@ shows it.
 | Name | Keep **OperatorBench**. | No notable benchmark shares it; it describes the project. |
 | Version | `v1.0.0` is a clean break. All v0.x rows become legacy and leave the main board. | Scoring rules change; by the project's own policy that is a major bump. |
 | Domain | None. GitHub Pages stays the canonical URL. | No budget for a domain. |
-| Legacy records | Moved to `results/legacy/`, kept verbatim, never deleted. Records whose server command is machine-local go to `results/legacy/unreproducible/` with an explanation. | The two records that fail today's validator cannot be re-run by anyone; hiding that would be worse than saying it. |
+| Legacy records | Records from superseded bench versions move to `results/legacy/v<version>/`; records with a machine-local command to `results/legacy/unreproducible/`; runs that skipped tasks to `…/partial/`. Everything is kept verbatim, nothing deleted. The v0.4.0 board moves when v1.0.0 is released. | The two records that fail today's validator cannot be re-run by anyone; hiding that would be worse than saying it. |
 | Author identity | The GitHub handle stays in `CITATION.cff` until a real name is provided. | Nothing else is known; the file is one edit away. |
 | Workflow | Work lands on phase branches as pull requests; `main` only receives merges. | A red `main` is the most visible "not serious" signal there is. |
 | Outward-facing actions | Press, listings, and PRs to other projects are drafted here and published only on the maintainer's approval. | They speak for other people's projects. |
@@ -117,13 +117,16 @@ the review checklist for that phase.
 Goal: nothing on the front page is false or broken.
 
 1. Delete the three untracked crash archives (0/18, 1/18, 3/18).
-2. Move every v0.x record to `results/legacy/`; the two machine-local records to `results/legacy/unreproducible/`; root bench logs alongside them. Teach `validate-results` the legacy schema so they stay checked.
-3. State 17 methods in README, CONTRIBUTING, PR template and site; fix the README badge and the site hero.
-4. Publish the `v0.4.0` GitHub release from the existing tag.
-5. Hygiene files: `CODE_OF_CONDUCT.md`, `.editorconfig`, `.github/dependabot.yml`, a wider `.gitignore`.
+2. One board, one version. Records from superseded versions move to `results/legacy/v<version>/`, the two machine-local records to `results/legacy/unreproducible/`, partial runs to `…/partial/`. `validate-results` derives its rules from a record's location.
+3. A run with no browser is not a scorecard. Fix the bench workflow (Chrome's install path had changed, so the launch step silently started nothing) so a missing browser fails the run, and make the validator reject a run in which every task died on a harness error.
+4. Reproduce the redhand 4.3.0 row in CI from `npx redhand-mcp@4.3.0`, replacing the machine-local record with one anyone can re-run.
+5. State 17 methods in README, CONTRIBUTING, PR template and site; fix the README badge and the site hero; put the CI row on the board and separate superseded versions from it.
+6. Publish the `v0.4.0` GitHub release from the existing tag.
+7. Hygiene files: `CODE_OF_CONDUCT.md`, `.editorconfig`, `.gitattributes`, `.github/dependabot.yml`, a wider `.gitignore`.
 
 **Acceptance.** `selftest` and `validate-results` pass on `main`; every number
-of methods agrees; every tag has a release.
+of methods agrees; every tag has a release; every row on the current board is
+reproducible from a public command.
 
 ### Phase 1 — Integrity: the v1.0.0 harness
 

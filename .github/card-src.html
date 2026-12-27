@@ -12,8 +12,8 @@ body{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;bac
 h1{position:absolute;top:130px;left:64px;font-size:64px;letter-spacing:-.04em;font-weight:700;line-height:1.06}
 h1 .r{color:#E5484D}
 .sub{position:absolute;top:296px;left:64px;color:#8B93A5;font-size:24px;max-width:700px;line-height:1.6}
-.terms{position:absolute;bottom:190px;left:64px;display:flex;gap:12px}
-.term{background:#0D0F15;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:14px 20px 16px;font-family:Consolas,monospace;font-size:15px;color:#C9D0DA}
+.terms{position:absolute;bottom:176px;left:64px;right:64px;display:flex;gap:12px}
+.term{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#0D0F15;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:14px 20px 16px;font-family:Consolas,monospace;font-size:14px;color:#C9D0DA}
 .term .c-dim{color:#5F6875}.term .c-ok{color:#5BD08B}.term .c-red{color:#FF6B72}
 .foot{position:absolute;bottom:64px;left:64px;font-family:Consolas,monospace;font-size:19px;color:#6E7378}
 .foot b{color:#E5484D;font-weight:700}
@@ -24,11 +24,12 @@ h1 .r{color:#E5484D}
 <div class="chip">18 tasks · <b>server truth</b> · per-run nonces</div>
 <h1>Browser tools claim.<br><span class="r">The exam decides.</span></h1>
 <div class="sub">18 deterministic operator tasks — verified against what the server received, not what the page shows. Any MCP server, same exam.</div>
+<!-- The two score lines are a real record: results/ci-redhand-4-3-0.json (CI, 2026-12-27). -->
 <div class="terms">
-  <div class="term"><span class="c-dim">$</span> npm run bench -- --server "npx redhand-mcp"</div>
-  <div class="term"><span class="c-ok">✓</span> t09-iframe-cross-origin <span class="c-dim">4 turns · 9.1kB · 12.4s</span></div>
-  <div class="term"><span class="c-red">✗</span> t11-upload-single <span class="c-dim">upload never reached the server</span></div>
+  <div class="term"><span class="c-dim">$</span> npx redhand-mcp@4.3.0 · CI run</div>
+  <div class="term"><span class="c-ok">✓</span> t09-iframe-cross-origin <span class="c-dim">13 turns · 1.3kB · 23.2s</span></div>
+  <div class="term"><span class="c-ok">✓</span> t17-tab-handoff <span class="c-dim">24 turns · 3.3kB · 20.8s</span></div>
 </div>
-<div class="foot"><b>operatorbench</b> — github.com/theredhacker0345/operatorbench</div>
+<div class="foot"><b>operatorbench</b> — CI run 18/18, redhand-mcp 4.3.0 · github.com/theredhacker0345/operatorbench</div>
 <div class="rule"></div>
 </body></html>

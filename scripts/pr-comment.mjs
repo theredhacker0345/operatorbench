@@ -19,7 +19,19 @@ const totalBytes = rec.results.reduce((s, r) => s + r.bytes, 0);
 const totalTurns = rec.results.reduce((s, r) => s + r.turns, 0);
 
 const lines = [];
-lines.push(`## OperatorBench — ${rec.label}: **${passed}/18**`);
+/* A run where nothing reached the browser has no score to report. */
+const voidRun = rec.results.length > 0 && rec.results.every((r) => r.pass === false && /^harness\/task error:/.test(r.note ?? ""));
+if (voidRun) {
+  console.log(`## OperatorBench — ${rec.label}: **void run, no scorecard**`);
+  console.log("");
+  console.log(`Every task ended in a harness or tool error, so nothing was measured and no record was kept.`);
+  console.log("");
+  console.log(`First error: \`${rec.results[0].note}\``);
+  console.log("");
+  console.log(`Usual causes: the server under test could not reach a browser, it exited at start, or its install step failed on the runner. Check the run log.`);
+  process.exit(0);
+}
+lines.push(`## OperatorBench — ${rec.label}: **${passed}/${rec.results.length}**`);
 lines.push("");
 lines.push(`server \`${rec.server}\`${rec.serverVersion ? ` (v${rec.serverVersion.replace(/^v/, "")})` : ""} · adapter \`${rec.adapter}\`${rec.author ? ` · author @${rec.author}` : ""} · runner: **${rec.runner}**`);
 lines.push("");

@@ -76,7 +76,7 @@ jobs:
           node-version: 22
 
       - name: Install Chrome for Testing
-        run: npx --yes @puppeteer/browsers install chrome@stable
+        run: npx --yes @puppeteer/browsers install chrome@stable --path "$RUNNER_TEMP/chrome"
 
       - run: npm ci
 
@@ -87,19 +87,26 @@ jobs:
 
       - run: npm run selftest
 
+      # Servers that attach to an existing browser reach it over CDP. A missing
+      # browser must fail HERE: the run step would otherwise record 0/18 and
+      # that looks exactly like a tool that cannot drive a browser.
       - name: Launch headless Chrome (fresh profile, debug port, loopback-safe)
         run: |
-          CHROME_DIR=$(ls -d ~/.cache/puppeteer/chrome/*/chrome-linux64 | head -1)
-          "$CHROME_DIR/chrome" \
-            --headless=new --no-sandbox --disable-gpu --no-proxy-server \
+          CHROME_BIN=$(find "$RUNNER_TEMP/chrome" -type f -name chrome -perm -u+x | head -1)
+          test -x "$CHROME_BIN" || { echo "::error::Chrome binary not found under $RUNNER_TEMP/chrome"; exit 1; }
+          echo "chrome: $("$CHROME_BIN" --version)"
+          "$CHROME_BIN" \
+            --headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --no-proxy-server \
             --window-size=1280,800 \
             --remote-debugging-port=9333 \
-            --user-data-dir="$GITHUB_WORKSPACE/.chrome-profile" \
-            about:blank &
+            --user-data-dir="$RUNNER_TEMP/chrome-profile" \
+            about:blank > "$RUNNER_TEMP/chrome.log" 2>&1 &
           for i in $(seq 1 30); do
-            curl -sf http://127.0.0.1:9333/json/version && break
+            if curl -sf http://127.0.0.1:9333/json/version > /dev/null; then break; fi
             sleep 1
           done
+          curl -sf http://127.0.0.1:9333/json/version > /dev/null \
+            || { echo "::error::Chrome's DevTools endpoint never came up on port 9333"; cat "$RUNNER_TEMP/chrome.log"; exit 1; }
 
       - name: Run the bench (the record CI produces)
         env:
@@ -119,6 +126,12 @@ jobs:
           # exit 0 = clean sweep; exit 2 = a scorecard with failing tasks — the
           # record is still the deliverable. Anything else is a harness error.
           if [ "$code" != "0" ] && [ "$code" != "2" ]; then exit "$code"; fi
+
+      # A run in which every task died on a harness or tool error measured
+      # nothing. The validator rejects it as a record, which stops it from
+      # being uploaded or committed; the PR comment still explains why.
+      - name: Refuse a void run
+        run: node scripts/validate-results.mjs
 
       - name: Upload the scorecard
         uses: actions/upload-artifact@v4
